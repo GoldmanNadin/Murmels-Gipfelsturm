@@ -88,36 +88,55 @@ canvas#game{display:block;width:100%;height:100%;touch-action:none;cursor:pointe
 .go.ng:hover{background:#3a9447}
 .times{margin:0;font:600 clamp(12px,2vw,16px)/1.3 var(--font-display);color:var(--sign);text-align:center}
 
-.levels{display:flex;flex-direction:column;gap:8px}
-.levels .lbl{color:var(--mist);font-size:14px}
-.actrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.alab{display:inline-flex;align-items:center;gap:7px;min-width:7.5rem;color:var(--snow);font-size:13px;font-weight:600}
-.lvl{font:600 13px/1 var(--font-body);color:var(--ink);background:var(--sign);border:0;border-radius:3px 0 0 3px;padding:8px 22px 8px 10px;cursor:pointer;
-  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
-.lvl:hover{background:#ffd633}
-.lvl:focus-visible{outline:none;background:#fff}
-.lvl[disabled]{background:#56647e;color:#c5cddb;cursor:not-allowed}
-.lvl.now{background:#fff}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mist);font-size:14px;min-width:0}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-kbd{font-family:var(--font-display);font-size:13px;color:var(--snow);background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 7px;line-height:1.5}
+/* Kompakte Leiste unter dem Spiel: einklappbare Tabs (Etappen, Steuerung) + Werkzeuge */
+.dock{display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tabs .sp{flex:1}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools button,.touch button{font:600 14px/1 var(--font-display);color:var(--snow);background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:9px 14px;cursor:pointer}
-.tools button:hover{border-color:var(--mist)}
-.tools button:focus-visible,.touch button:focus-visible{outline:2px solid var(--sign);outline-offset:2px}
+.tab,.tools button,.touch button{font:600 14px/1 var(--font-display);color:var(--snow);background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:9px 14px;cursor:pointer}
+.tab:hover,.tools button:hover{border-color:var(--mist)}
+.tab[aria-expanded="true"]{background:var(--sign);color:var(--ink);border-color:#9b7c00}
+.tab:focus-visible,.tools button:focus-visible,.touch button:focus-visible{outline:2px solid var(--sign);outline-offset:2px}
+.pnl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pnl[hidden]{display:none}
+.pnl p{margin:0;color:var(--mist);font-size:13px}
+.pnl .seg button{font-size:13px;padding:7px 11px}
+.stg{display:flex;flex-wrap:wrap;gap:6px}
+.stg span{font:600 12px/1 var(--font-body);padding:7px 10px;border-radius:4px;background:#2a3b5c;color:#8d9bb5}
+.stg span.done{background:#2f7d3a;color:#fff}
+.stg span.now{background:var(--sign);color:var(--ink)}
+.gos{color:var(--sign)!important;font-family:var(--font-display)}
+.keys{display:grid;grid-template-columns:auto auto auto;gap:6px 10px;align-items:center;justify-content:start}
+.keys .kl{color:var(--snow);font-size:13px;padding-right:6px}
+.keys button{min-width:8.5em;font:600 13px/1 var(--font-display);color:var(--snow);background:#14213a;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:7px 10px;cursor:pointer}
+.keys button:hover{border-color:var(--mist)}
+.keys button.wait{background:var(--sign);color:var(--ink)}
+.pnl .alt{align-self:flex-start;font-size:13px;padding:8px 12px}
+/* Mini-Info und Legende direkt im Spielbild */
+.ibtn{position:absolute;right:1.2%;bottom:2.5%;width:clamp(22px,3.6vw,30px);height:clamp(22px,3.6vw,30px);border-radius:50%;padding:0;
+  font:700 clamp(12px,2vw,16px)/1 var(--font-display);color:#fff;background:rgba(15,27,50,.72);border:1px solid rgba(238,243,251,.45);cursor:pointer}
+.ibtn:hover{background:rgba(15,27,50,.9)}
+.ibtn[hidden]{display:none}
+.ibtn:focus-visible{outline:2px solid var(--sign);outline-offset:2px}
+.mini{position:absolute;left:1%;top:15%;max-width:min(48%,270px);display:flex;gap:7px;align-items:center;background:rgba(15,27,50,.84);
+  border:1px solid rgba(238,243,251,.25);border-radius:7px;padding:4px 9px 4px 5px;font-size:clamp(9px,1.45vw,12.5px);line-height:1.3;color:var(--mist);
+  pointer-events:none;opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .3s}
+.mini.on{opacity:1;transform:none}
+.mini b{color:#fff;font-weight:600;display:block}
+.mini canvas{flex:none;width:clamp(20px,3.4vw,30px);height:auto;image-rendering:pixelated}
+.lgl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 14px;width:100%;font-size:clamp(10px,1.5vw,13px);color:var(--mist)}
+.lgl li{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.25}
+.lgl b{color:var(--snow);font-weight:500}
+.card.wide{width:min(640px,100%);background:#0f1b32}
 .touch{display:none;justify-content:space-between;gap:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .touch .grp{display:flex;gap:10px}
 .touch button{width:68px;height:60px;font-size:20px;padding:0;touch-action:none}
 .touch button.wide{width:86px;font-size:15px}
 .touch button.on{background:var(--sign);color:var(--ink);border-color:#9b7c00}
 .touch button.jump{background:var(--swiss);border-color:#8f1a12}
-@media (pointer:coarse){.touch{display:flex}.legend .k{display:none}}
+@media (pointer:coarse){.touch{display:flex}}
 @media (max-width:420px){.touch button{width:54px;height:56px}.touch button.wide{width:72px}}
-.tips{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 22px;color:var(--mist);font-size:14px}
-.tips li{display:flex;align-items:center;gap:10px;min-width:0}
-.tips b{color:var(--snow);font-weight:500}
-canvas.ico{flex:none;width:30px;height:24px;image-rendering:pixelated}
+canvas.ico{flex:none;width:26px;height:21px;image-rendering:pixelated}
 *,*::before,*::after{font-variant-ligatures:none!important}
 </style>
 
@@ -160,6 +179,15 @@ canvas.ico{flex:none;width:30px;height:24px;image-rendering:pixelated}
         <p class="mhint" id="certNote" role="status"></p>
       </div>
     </div>
+    <div class="mini" id="mini" aria-live="polite"></div>
+    <button type="button" class="ibtn" id="btnInfo" aria-expanded="false" aria-controls="lgd">i</button>
+    <div class="menu" id="lgd" hidden>
+      <div class="card wide">
+        <h2 id="lgdH"></h2>
+        <ul class="lgl" id="lgdList"></ul>
+        <div class="row"><button type="button" class="alt" id="btnLgdClose"></button></div>
+      </div>
+    </div>
   </div>
 
   <div class="touch" id="touch">
@@ -173,18 +201,30 @@ canvas.ico{flex:none;width:30px;height:24px;image-rendering:pixelated}
     </div>
   </div>
 
-  <nav class="levels" id="levels"><span class="lbl" id="lblLevels">Level wählen:</span></nav>
-
-  <div class="bar">
-    <div class="legend" id="legend"></div>
-    <div class="tools">
-      <button type="button" id="btnMenu">Menü</button>
-      <button type="button" id="btnPause">Pause</button>
-      <button type="button" id="btnMute">Ton aus</button>
+  <div class="dock">
+    <div class="tabs">
+      <button type="button" class="tab" id="tabStages" aria-expanded="false" aria-controls="pnlStages">Etappen</button>
+      <button type="button" class="tab" id="tabKeys" aria-expanded="false" aria-controls="pnlKeys">Steuerung</button>
+      <span class="sp"></span>
+      <div class="tools">
+        <button type="button" id="btnMenu">Menü</button>
+        <button type="button" id="btnPause">Pause</button>
+        <button type="button" id="btnMute">Ton aus</button>
+      </div>
     </div>
+    <section class="pnl" id="pnlStages" hidden>
+      <div class="seg" id="segAct" role="group"></div>
+      <div class="stg" id="stgList"></div>
+      <p id="stgRule"></p>
+      <p class="gos" id="stgGo"></p>
+    </section>
+    <section class="pnl" id="pnlKeys" hidden>
+      <p id="keysIntro"></p>
+      <div class="keys" id="keysGrid"></div>
+      <button type="button" class="alt" id="btnKeysReset"></button>
+      <p id="keysPad"></p>
+    </section>
   </div>
-
-  <ul class="tips" id="tips"></ul>
 </div>
 
 <script>
@@ -221,7 +261,6 @@ const fmtDelta = f => (f < 0 ? '−' : '+') + fmtRun(Math.abs(f));
 const E16 = '................';
 
 /* ================= Texte (Deutsch / English) ================= */
-const keyNames = { KeyW:'W', KeyS:'S' };
 const ACTS = ['at', 'de', 'ch'];
 const RAIL = { at:'ÖBB', de:'DB', ch:'SBB' };
 // Etappen: [Land, Landschaft, Wahrzeichen, de-Name, de-Zusatz, en-Name, en-Zusatz]
@@ -261,39 +300,55 @@ const I18N = {
     sub:'Eine Reise durch Österreich, Bayern und die Schweiz: Murmel das Murmeltier erkundet 28 Etappen, vom Bodensee in Vorarlberg bis auf den Gipfel des Matterhorns.',
     canvas:'Spielfläche von Murmels Gipfelsturm',
     menuLang:'Sprache · Language', go:'Los geht’s!',
-    menuInfo:(best, un) => (best ? 'Bestwert ' + pad(best, 6) + '  ·  ' : '') + 'Freigeschaltet: Etappe 1–' + un + ' von 28' + (coarse ? '' : '  ·  Enter startet'),
-    levelPick:'Etappe wählen:', locked:'gesperrt', acts:{ at:'Österreich', de:'Bayern', ch:'Schweiz' }, actFull:{ at:'Österreich', de:'Bayern (Deutschland)', ch:'Schweiz' },
+    menuInfo:(best) => (best ? 'Bestwert ' + pad(best, 6) + '  ·  ' : '') + '28 Etappen der Reihe nach, ohne Überspringen' + (coarse ? '' : '  ·  Enter startet'),
+    acts:{ at:'Österreich', de:'Bayern', ch:'Schweiz' }, actFull:{ at:'Österreich', de:'Bayern (Deutschland)', ch:'Schweiz' },
     pause:'Pause', resume:'Weiter', soundOff:'Ton aus', soundOn:'Ton an', menu:'Menü',
     tLeft:'Zurück', tRight:'Vorwärts', turbo:'Turbo', jump:'Sprung',
-    legend:{ fwd:'vorwärts', back:'zurück', space:'Leertaste', jump:'springen', salto:'in der Luft = Salto', turbo:'Vollgas', pause:'Pause', sound:'Ton', pad:'Gamepad: Steuerkreuz + A (A in der Luft = Salto)' },
-    tips:c => [
-      ['coin', { at:'Edelweiß', de:'Brezeln', ch:'Goldvreneli' }[c], ': sammeln. 50 Stück geben ein Extraleben.'],
-      ['power', { at:'Mozartkugel', de:'Weißwurst', ch:'Schoggi' }[c], { at:'aus der Holzkiste: Murmel bekommt einen Tirolerhut, hält einen Treffer aus und zerschlägt Steinziegel.', de:'aus der Holzkiste: Murmel bekommt einen Gamsbarthut, hält einen Treffer aus und zerschlägt Steinziegel.', ch:'aus dem Käseblock: Murmel bekommt ein Schweizer Käppi, hält einen Treffer aus und zerschlägt Steinziegel.' }[c]],
-      ['life', { at:'Lebkuchenherz', de:'Wiesn-Herz', ch:'Kuhglocke' }[c], ': ein Leben mehr.'],
-      ['salto', 'Salto', ': Drücke in der Luft noch einmal Sprung. Murmel dreht sich, fliegt höher und bekommt 50 Punkte.'],
-      ['speed', 'Tempo', ': Je länger du läufst, desto schneller wirst du. Shift gibt sofort Vollgas.'],
-      ['train', { at:'ÖBB-Railjet', de:'DB-ICE', ch:'SBB-Zug' }[c], ': Spring auf den Zug und fahr über die Schlucht. Am Bahnhof geht es nach einem Sturz weiter.'],
-      ['clock', 'Stoppuhr', ': misst deine Zeit. Je schneller du bist, desto mehr Zeitbonus gibt es.'],
-      ['beetle', 'Käfer, Schneebälle, Dohlen', ': einfach draufspringen.'],
-      ['ibex', 'Steinböcke', 'haben Hörner und rammen. Nicht draufspringen, drüberhüpfen!'],
-      ['spring', 'Sprungfeder', ': schleudert Murmel hoch hinauf (vor allem in Österreich).'],
-      ['crumble', 'Morsche Bretter', ': brechen kurz nach dem Betreten weg (Bayern & Schweiz).'],
-      ['wind', 'Föhnsturm & Eis', ': in der Schweiz schiebt dich der Wind, Eis ist glatt und Eiszapfen fallen.'],
-      ['rope', 'Fixseil', coarse ? ': am Matterhorn Sprung halten = klettern.' : ': am Matterhorn Leertaste halten = klettern, ↓ = runter.'],
-      ['flag', 'Checkpoints', ': Fahnen und Hütten merken sich deinen Fortschritt. Auch nach „Keine Leben mehr“ geht es dort weiter.']
+    tabStages:'Etappen', tabKeys:'Steuerung', info:'Legende', infoBtn:'Legende öffnen', close:'Schließen',
+    diff:{ at:'leicht', de:'schwerer', ch:'sehr schwer' },
+    stgDone:(d, n) => d + '/' + n,
+    stgRule:'Etappen lassen sich nicht überspringen: Erst wenn eine Etappe geschafft ist, geht die nächste auf. Alle Leben weg = Game Over: Die Etappe startet von vorne. Beim 3. Game Over geht es zurück nach Vorarlberg (Etappe 1).',
+    stgGo:n => 'Game Over in diesem Run: ' + n + ' von 3',
+    keys:{ intro:'Klicke auf ein Feld und drücke dann die neue Taste. Entf löscht die Belegung, Esc bricht ab.', wait:'Taste drücken …', none:'–', reset:'Standard wiederherstellen',
+      act:{ right:'Vorwärts', left:'Zurück', jump:'Springen / Salto', down:'Am Seil runter', run:'Turbo (Vollgas)', pause:'Pause', mute:'Ton an/aus' },
+      pad:'Gamepad: Steuerkreuz + A (A in der Luft = Salto), X/Y = Turbo, Start = Pause.' + (coarse ? ' Am Handy: Knöpfe unter dem Spiel.' : '') },
+    lg:c => [
+      ['coin', { at:'Edelweiß', de:'Brezel', ch:'Goldvreneli' }[c], '50 Stück = +1 Leben'],
+      ['power', { at:'Mozartkugel', de:'Weißwurst', ch:'Schoggi' }[c], 'aus der Kiste: Hut auf, hält 1 Treffer aus'],
+      ['life', { at:'Lebkuchenherz', de:'Wiesn-Herz', ch:'Kuhglocke' }[c], '+1 Leben'],
+      ['treasure', { at:'Mozart-Medaille', de:'Lederhose', ch:'Taschenmesser' }[c], 'Schatz: alle 3 einer Etappe = +1 Leben'],
+      ['beetle', 'Käfer & Schneeball', 'einfach draufspringen'],
+      ['chough', 'Dohle', 'fliegt in Wellen, draufspringen'],
+      ['ibex', 'Steinbock', 'rammt mit den Hörnern: drüberhüpfen!'],
+      ['barrel', 'Bierfass', 'rollt: draufspringen oder drüber'],
+      ['wolf', 'Wolf', 'heult und sprintet los: draufspringen'],
+      ['bear', 'Bär', '2× draufspringen, benommen ist er harmlos'],
+      ['eagle', 'Steinadler', 'stürzt sich herab: ausweichen!'],
+      ['spring', 'Sprungfeder', 'schleudert dich hoch hinauf'],
+      ['crumble', 'Morsches Brett', 'bricht weg: schnell weiter'],
+      ['wind', 'Föhn, Eis & Eiszapfen', 'Wind schiebt, Eis ist glatt'],
+      ['rope', 'Fixseil', 'Sprung halten = klettern'],
+      ['flag', 'Checkpoint', 'Fahne, Bahnhof oder Hütte'],
+      ['train', { at:'ÖBB-Railjet', de:'DB-ICE', ch:'SBB-Zug' }[c], 'aufspringen und mitfahren'],
+      ['salto', 'Salto', 'in der Luft nochmal springen'],
+      ['mozart', 'Mozart', 'spielt in Salzburg und Wien auf']
     ],
     hint:{
-      walk:() => coarse ? '▶ = vorwärts  ·  ◀ = zurück  ·  Sprung = springen' : keyNames.KeyW + ' = vorwärts  ·  ' + keyNames.KeyS + ' = zurück  ·  Leertaste = springen',
+      walk:() => coarse ? '▶ = vorwärts  ·  ◀ = zurück  ·  Sprung = springen' : keyLabel('right') + ' = vorwärts  ·  ' + keyLabel('left') + ' = zurück  ·  ' + keyLabel('jump') + ' = springen',
       speed:'Je länger du läufst, desto schneller wirst du. Nimm Anlauf!',
-      salto:() => coarse ? 'Tippe in der Luft nochmal auf Sprung: Salto!' : 'Leertaste in der Luft nochmal drücken: Salto!',
+      salto:() => coarse ? 'Tippe in der Luft nochmal auf Sprung: Salto!' : keyLabel('jump') + ' in der Luft nochmal drücken: Salto!',
+      treasure:'Ein Schatz! Alle 3 in dieser Etappe = +1 Leben.', wolf:'Wölfe! Wenn sie heulen, sprinten sie los.', bear:'Ein Bär! Zweimal draufspringen.', eagle:'Steinadler! Er stürzt sich auf dich: ausweichen!',
       ibex:'Steinböcke haben Hörner und rammen: drüberhüpfen!',
       train:'Warte auf den Zug und spring auf!', ice:'Vorsicht, Eis ist rutschig!', stones:'Hüpf von Stein zu Stein!', climb:'Immer höher: das Matterhorn wartet!',
       boat:'Spring aufs Boot und fahr mit!', gondola:'Steig in die Gondel!', spring:'Spring auf die Feder: hoch hinaus!', crumble:'Morsche Bretter brechen weg: schnell weiter!',
       wheel:'Die Gondeln drehen sich: im richtigen Moment springen!', barrel:'Rollende Fässer: draufspringen oder drüberhüpfen!', wind:'Föhnsturm! Warte, bis der Wind nachlässt.',
       icicle:'Eiszapfen fallen herunter: nicht stehen bleiben!', jet:'Die Fontäne trägt dich nach oben!', spikes:'Spitze Eiszacken: drüberspringen!', pillars:'Präzise springen: ein Fehltritt und es geht in die Tiefe!',
-      rope:() => coarse ? 'Fixseil: Sprung gedrückt halten = hochklettern' : 'Fixseil: Leertaste halten = klettern, ↓ = runter, Richtung + Sprung = abspringen',
+      rope:() => coarse ? 'Fixseil: Sprung gedrückt halten = hochklettern' : 'Fixseil: ' + keyLabel('jump') + ' halten = klettern, ' + keyLabel('down') + ' = runter, Richtung + Sprung = abspringen',
       rocks:'Steinschlag! Achte auf herabfallende Steine.', funi:'Fahr mit der Standseilbahn hinauf!'
     },
+    tre:{ at:'MOZART-MEDAILLE', de:'LEDERHOSE', ch:'TASCHENMESSER' }, treAll:'ALLE 3 SCHÄTZE! +1 LEBEN', brumm:'BRUMM!', howl:'AUUUH!', bravo:'BRAVO!',
+    goTitle:n => 'GAME OVER ' + n + ' VON 3', goStage:n => 'Etappe ' + n + ' startet von vorne.', goWarn:'Beim 3. Game Over geht es zurück nach Vorarlberg!',
+    go3:'DRITTES GAME OVER', go3sub:'Zurück an den Start: Etappe 1, Vorarlberg', restart:'NEU STARTEN',
     alt:'m ü. M.', runL:'RUN', split:'Zwischenzeit', record:'Rekord', newRecord:'NEUER REKORD!', noRecord:'noch kein Rekord',
     cont:(lv, t) => 'Run fortsetzen · Etappe ' + lv + ' · ' + t, newGame:'Neues Spiel',
     menuRec:(r) => r ? '🏁 Persönlicher Rekord (ganzer Run): ' + r : 'Starte mit „Los geht’s!“ einen Run über alle 28 Etappen – die Gesamtzeit läuft mit!',
@@ -306,7 +361,7 @@ const I18N = {
         ['Bayern', 1], ['Passau · Regensburg · Nürnberg · Würzburg · München', 3], ['Chiemsee · Berchtesgaden · Garmisch · Neuschwanstein', 3], ['', 1],
         ['Schweiz', 1], ['Bodensee · St. Gallen · Zürich · Einsiedeln · Bern', 3], ['Basel · Genf · Vaduz · Luzern · Zermatt', 3], ['', 1],
         ['IN DEN HAUPTROLLEN', 0], ['Murmel das Murmeltier', 1], ['', 1],
-        ['NEBENROLLEN', 0], ['Käfer, Schneebälle, Dohlen, Steinböcke', 3], ['und rollende Bierfässer aus München', 3], ['', 1],
+        ['NEBENROLLEN', 0], ['Käfer, Schneebälle, Dohlen, Steinböcke', 3], ['Wölfe, Bären und Steinadler', 3], ['und rollende Bierfässer aus München', 3], ['', 1], ['GASTAUFTRITT', 0], ['Wolfgang Amadeus Mozart', 3], ['', 1],
         ['MUSIK', 0], ['Ländler, Polka & Schwyzerörgeli – Eigenkomposition', 3], ['', 1],
         ['DANKE FÜRS SPIELEN!', 2], ['Schaffst du es noch schneller?', 1]
       ] },
@@ -329,39 +384,55 @@ const I18N = {
     sub:'A journey through Austria, Bavaria and Switzerland: Murmel the marmot explores 28 stages, from Lake Constance in Vorarlberg all the way up to the summit of the Matterhorn.',
     canvas:'Game screen of Murmel’s Summit Rush',
     menuLang:'Sprache · Language', go:'Let’s go!',
-    menuInfo:(best, un) => (best ? 'Best ' + pad(best, 6) + '  ·  ' : '') + 'Unlocked: stages 1–' + un + ' of 28' + (coarse ? '' : '  ·  Press Enter to start'),
-    levelPick:'Choose stage:', locked:'locked', acts:{ at:'Austria', de:'Bavaria', ch:'Switzerland' }, actFull:{ at:'Austria', de:'Bavaria (Germany)', ch:'Switzerland' },
+    menuInfo:(best) => (best ? 'Best ' + pad(best, 6) + '  ·  ' : '') + '28 stages in order, no skipping' + (coarse ? '' : '  ·  Press Enter to start'),
+    acts:{ at:'Austria', de:'Bavaria', ch:'Switzerland' }, actFull:{ at:'Austria', de:'Bavaria (Germany)', ch:'Switzerland' },
     pause:'Pause', resume:'Resume', soundOff:'Sound off', soundOn:'Sound on', menu:'Menu',
     tLeft:'Back', tRight:'Forward', turbo:'Turbo', jump:'Jump',
-    legend:{ fwd:'forward', back:'back', space:'Space', jump:'jump', salto:'in mid-air = somersault', turbo:'full speed', pause:'pause', sound:'sound', pad:'Gamepad: D-pad + A (A in mid-air = somersault)' },
-    tips:c => [
-      ['coin', { at:'Edelweiss flowers', de:'Pretzels', ch:'Goldvreneli coins' }[c], ': collect them. 50 give an extra life.'],
-      ['power', { at:'Mozartkugel', de:'Weisswurst', ch:'Schoggi' }[c], { at:'(chocolate praline) from a wooden crate: Murmel gets a Tyrolean hat, survives one extra hit and smashes stone bricks.', de:'(white sausage) from a wooden crate: Murmel gets a chamois-brush hat, survives one extra hit and smashes stone bricks.', ch:'(Swiss chocolate) from a cheese block: Murmel gets a Swiss cap, survives one extra hit and smashes stone bricks.' }[c]],
-      ['life', { at:'Gingerbread heart', de:'Wiesn heart', ch:'Cowbell' }[c], ': one extra life.'],
-      ['salto', 'Somersault', ': press jump again in mid-air. Murmel spins, flies higher and earns 50 points.'],
-      ['speed', 'Speed', ': the longer you run, the faster you get. Shift gives full speed instantly.'],
-      ['train', { at:'ÖBB Railjet', de:'DB ICE', ch:'SBB train' }[c], ': jump on and ride across the gorge. After a fall you restart at the station.'],
-      ['clock', 'Stopwatch', ': measures your time. The faster you are, the bigger your time bonus.'],
-      ['beetle', 'Beetles, snowballs, choughs', ': just jump on them.'],
-      ['ibex', 'Ibexes', 'have horns and charge. Don’t stomp them, jump over!'],
-      ['spring', 'Springboard', ': launches Murmel sky high (mostly in Austria).'],
-      ['crumble', 'Rotten planks', ': break away shortly after you step on them (Bavaria & Switzerland).'],
-      ['wind', 'Föhn storm & ice', ': in Switzerland the wind pushes you, ice is slippery and icicles fall.'],
-      ['rope', 'Fixed rope', coarse ? ': on the Matterhorn hold Jump to climb.' : ': on the Matterhorn hold Space to climb, ↓ = down.'],
-      ['flag', 'Checkpoints', ': flags and huts save your progress. Even after “No lives left” you continue there.']
+    tabStages:'Stages', tabKeys:'Controls', info:'Legend', infoBtn:'Open legend', close:'Close',
+    diff:{ at:'easy', de:'harder', ch:'very hard' },
+    stgDone:(d, n) => d + '/' + n,
+    stgRule:'Stages cannot be skipped: the next one only opens once you finish the current one. Lose all lives = game over: the stage starts again from the beginning. On the 3rd game over you go back to Vorarlberg (stage 1).',
+    stgGo:n => 'Game overs in this run: ' + n + ' of 3',
+    keys:{ intro:'Click a field, then press the new key. Delete clears it, Esc cancels.', wait:'Press a key …', none:'–', reset:'Restore defaults',
+      act:{ right:'Forward', left:'Back', jump:'Jump / somersault', down:'Down the rope', run:'Turbo (full speed)', pause:'Pause', mute:'Sound on/off' },
+      pad:'Gamepad: D-pad + A (A in mid-air = somersault), X/Y = turbo, Start = pause.' + (coarse ? ' On a phone: use the buttons below the game.' : '') },
+    lg:c => [
+      ['coin', { at:'Edelweiss', de:'Pretzel', ch:'Goldvreneli coin' }[c], '50 = +1 life'],
+      ['power', { at:'Mozartkugel', de:'Weisswurst', ch:'Schoggi' }[c], 'from a crate: hat on, survives 1 hit'],
+      ['life', { at:'Gingerbread heart', de:'Wiesn heart', ch:'Cowbell' }[c], '+1 life'],
+      ['treasure', { at:'Mozart medal', de:'Lederhosen', ch:'Swiss army knife' }[c], 'treasure: all 3 in a stage = +1 life'],
+      ['beetle', 'Beetle & snowball', 'just stomp them'],
+      ['chough', 'Chough', 'flies in waves, stomp it'],
+      ['ibex', 'Ibex', 'charges with its horns: jump over!'],
+      ['barrel', 'Beer barrel', 'rolls: stomp it or hop over'],
+      ['wolf', 'Wolf', 'howls, then sprints: stomp it'],
+      ['bear', 'Bear', 'stomp twice, harmless while dazed'],
+      ['eagle', 'Golden eagle', 'swoops down on you: dodge!'],
+      ['spring', 'Springboard', 'launches you sky high'],
+      ['crumble', 'Rotten plank', 'breaks away: keep moving'],
+      ['wind', 'Föhn, ice & icicles', 'wind pushes, ice is slippery'],
+      ['rope', 'Fixed rope', 'hold jump = climb'],
+      ['flag', 'Checkpoint', 'flag, station or hut'],
+      ['train', { at:'ÖBB Railjet', de:'DB ICE', ch:'SBB train' }[c], 'jump on and ride along'],
+      ['salto', 'Somersault', 'jump again in mid-air'],
+      ['mozart', 'Mozart', 'plays in Salzburg and Vienna']
     ],
     hint:{
-      walk:() => coarse ? '▶ = forward  ·  ◀ = back  ·  Jump = jump' : keyNames.KeyW + ' = forward  ·  ' + keyNames.KeyS + ' = back  ·  Space = jump',
+      walk:() => coarse ? '▶ = forward  ·  ◀ = back  ·  Jump = jump' : keyLabel('right') + ' = forward  ·  ' + keyLabel('left') + ' = back  ·  ' + keyLabel('jump') + ' = jump',
       speed:'The longer you run, the faster you get. Take a run-up!',
-      salto:() => coarse ? 'Tap jump again in mid-air: somersault!' : 'Press Space again in mid-air: somersault!',
+      salto:() => coarse ? 'Tap jump again in mid-air: somersault!' : 'Press ' + keyLabel('jump') + ' again in mid-air: somersault!',
+      treasure:'A treasure! Find all 3 in this stage for +1 life.', wolf:'Wolves! When they howl, they sprint.', bear:'A bear! Stomp it twice.', eagle:'Golden eagle! It swoops down on you: dodge!',
       ibex:'Ibexes have horns and charge: jump over them!',
       train:'Wait for the train and jump on!', ice:'Careful, the ice is slippery!', stones:'Hop from stone to stone!', climb:'Higher and higher: the Matterhorn awaits!',
       boat:'Jump on the boat and ride along!', gondola:'Hop into the cable car!', spring:'Jump on the spring: sky high!', crumble:'Rotten planks break away: keep moving!',
       wheel:'The cabins go round: jump at the right moment!', barrel:'Rolling barrels: stomp them or hop over!', wind:'Föhn storm! Wait until the wind dies down.',
       icicle:'Icicles fall down: don’t stand still!', jet:'The fountain carries you up!', spikes:'Sharp ice spikes: jump over them!', pillars:'Jump precisely: one misstep and down you go!',
-      rope:() => coarse ? 'Fixed rope: hold Jump to climb up' : 'Fixed rope: hold Space to climb, ↓ = down, direction + jump = let go',
+      rope:() => coarse ? 'Fixed rope: hold Jump to climb up' : 'Fixed rope: hold ' + keyLabel('jump') + ' to climb, ' + keyLabel('down') + ' = down, direction + jump = let go',
       rocks:'Rockfall! Watch out for falling stones.', funi:'Ride the funicular up!'
     },
+    tre:{ at:'MOZART MEDAL', de:'LEDERHOSEN', ch:'SWISS ARMY KNIFE' }, treAll:'ALL 3 TREASURES! +1 LIFE', brumm:'GRRR!', howl:'AWOOO!', bravo:'BRAVO!',
+    goTitle:n => 'GAME OVER ' + n + ' OF 3', goStage:n => 'Stage ' + n + ' starts again from the beginning.', goWarn:'On the 3rd game over you go back to Vorarlberg!',
+    go3:'THIRD GAME OVER', go3sub:'Back to the start: stage 1, Vorarlberg', restart:'START OVER',
     alt:'m a.s.l.', runL:'RUN', split:'Split', record:'Record', newRecord:'NEW RECORD!', noRecord:'no record yet',
     cont:(lv, t) => 'Continue run · stage ' + lv + ' · ' + t, newGame:'New game',
     menuRec:(r) => r ? '🏁 Personal record (full run): ' + r : 'Press “Let’s go!” for a run through all 28 stages – the total time is tracked!',
@@ -374,7 +445,7 @@ const I18N = {
         ['Bavaria', 1], ['Passau · Regensburg · Nuremberg · Würzburg · Munich', 3], ['Chiemsee · Berchtesgaden · Garmisch · Neuschwanstein', 3], ['', 1],
         ['Switzerland', 1], ['Lake Constance · St. Gallen · Zurich · Einsiedeln · Bern', 3], ['Basel · Geneva · Vaduz · Lucerne · Zermatt', 3], ['', 1],
         ['STARRING', 0], ['Murmel the marmot', 1], ['', 1],
-        ['ALSO STARRING', 0], ['Beetles, snowballs, choughs, ibexes', 3], ['and rolling beer barrels from Munich', 3], ['', 1],
+        ['ALSO STARRING', 0], ['Beetles, snowballs, choughs, ibexes', 3], ['wolves, bears and golden eagles', 3], ['and rolling beer barrels from Munich', 3], ['', 1], ['GUEST APPEARANCE', 0], ['Wolfgang Amadeus Mozart', 3], ['', 1],
         ['MUSIC', 0], ['Ländler, polka & Schwyzerörgeli – original tunes', 3], ['', 1],
         ['THANKS FOR PLAYING!', 2], ['Can you do it even faster?', 1]
       ] },
@@ -629,6 +700,70 @@ function barrelFrame(f){
 }
 SPR.barrel = [barrelFrame(0), barrelFrame(1)];
 
+// Wolf (grau, schaut nach links), zwei Lauf-Frames
+function wolfFrame(f){
+  const c = mk(22, 13), x = c.getContext('2d'), O = '#26262c', G = '#7b7e86', L = '#b8bbc2', W = '#e8e9ec';
+  R(x, O, 17, 2, 4, 3); R(x, G, 18, 3, 3, 1); R(x, O, 20, 1, 2, 2); R(x, L, 20, 2, 1, 1);   // Rute
+  R(x, O, 5, 3, 14, 6); R(x, G, 6, 4, 12, 4); R(x, L, 7, 7, 10, 1); R(x, '#5f626a', 8, 4, 8, 1);
+  R(x, O, 0, 2, 7, 5); R(x, G, 1, 3, 5, 3); R(x, W, 0, 5, 3, 1); R(x, O, 0, 4, 1, 1); R(x, '#f4c430', 3, 3, 1, 1);
+  R(x, O, 3, 0, 2, 2); R(x, O, 5, 0, 2, 2); R(x, G, 4, 1, 1, 1); R(x, G, 5, 1, 1, 1);
+  const legs = f ? [[5, 9], [10, 9], [13, 9], [18, 9]] : [[6, 9], [9, 9], [14, 9], [17, 9]];
+  for (const [lx, ly] of legs){ R(x, O, lx, ly, 2, 4); R(x, G, lx, ly, 1, 3); }
+  return c;
+}
+SPR.wolf = [wolfFrame(0), wolfFrame(1)];
+// Braunbär (schaut nach links): zwei Lauf-Frames + Brüllen
+function bearFrame(f, roar){
+  const c = mk(28, 20), x = c.getContext('2d'), O = '#2a170c', B = '#6e4222', D = '#55321a', L = '#a9743f', E = '#0a0a0a';
+  R(x, O, 6, 4, 21, 12); R(x, B, 7, 5, 19, 10); R(x, D, 7, 12, 19, 3); R(x, O, 9, 2, 9, 2); R(x, B, 10, 3, 7, 2); R(x, '#8a5530', 11, 3, 5, 1);
+  R(x, O, 26, 6, 2, 3);
+  R(x, O, 0, 5, 10, 9); R(x, B, 1, 6, 8, 7); R(x, L, 0, 10, 4, 3); R(x, E, 0, 10, 1, 1); R(x, E, 4, 8, 1, 1);
+  R(x, O, 2, 3, 3, 3); R(x, '#8a5530', 3, 4, 1, 1); R(x, O, 7, 3, 3, 3); R(x, '#8a5530', 8, 4, 1, 1);
+  if (roar){ R(x, '#7a1a1a', 0, 12, 3, 2); R(x, '#ffffff', 1, 12, 1, 1); }
+  const legs = f ? [[7, 0], [11, 1], [19, 0], [23, 1]] : [[8, 1], [12, 0], [18, 1], [22, 0]];
+  for (const [lx, o] of legs){ R(x, O, lx, 15, 4, 5 - o); R(x, B, lx + 1, 15, 2, 4 - o); }
+  return c;
+}
+SPR.bear = [bearFrame(0, false), bearFrame(1, false)];
+SPR.bearRoar = bearFrame(0, true);
+// Steinadler (schaut nach links): Flügel oben, unten, angelegt (Sturzflug)
+function eagleFrame(f){
+  const c = mk(22, 16), x = c.getContext('2d'), O = '#2b1d12', N = '#6b4423', Lt = '#a87a45', Y = '#f4c430';
+  R(x, O, 6, 6, 11, 5); R(x, N, 7, 7, 9, 3); R(x, O, 16, 6, 5, 3); R(x, Lt, 17, 7, 3, 1);
+  R(x, O, 2, 5, 5, 4); R(x, Lt, 3, 5, 3, 3); R(x, Y, 0, 7, 3, 1); R(x, Y, 1, 8, 1, 1); R(x, O, 4, 6, 1, 1);
+  if (f === 0){ R(x, O, 8, 0, 9, 6); R(x, N, 9, 1, 7, 5); R(x, Lt, 9, 1, 7, 1); R(x, O, 15, 0, 4, 2); }
+  else if (f === 1){ R(x, O, 8, 10, 9, 5); R(x, N, 9, 10, 7, 4); R(x, O, 15, 13, 4, 2); }
+  else { R(x, O, 8, 4, 10, 3); R(x, Lt, 9, 5, 8, 1); }
+  R(x, Y, 10, 11, 1, 2); R(x, Y, 13, 11, 1, 2);
+  return c;
+}
+SPR.eagle = [eagleFrame(0), eagleFrame(1), eagleFrame(2)];
+// Kulturschätze: Mozart-Medaille (AT), Lederhose (Bayern), Taschenmesser (CH)
+SPR.medal = (() => {
+  const c = coinFrame(13), x = c.getContext('2d');
+  R(x, '#e8d39a', 5, 3, 6, 10);
+  R(x, '#f4f4f4', 6, 3, 4, 3); R(x, '#f4f4f4', 9, 5, 2, 3); R(x, '#1c1a14', 10, 7, 1, 2);
+  R(x, '#f0c8a0', 6, 5, 3, 3); R(x, '#1c1a14', 6, 6, 1, 1);
+  R(x, '#c0302a', 5, 9, 6, 4); R(x, '#ffffff', 7, 9, 1, 2);
+  return c;
+})();
+SPR.lederhose = (() => {
+  const c = mk(16, 16), x = c.getContext('2d'), O = '#3a2414', B = '#7a4a24', S = '#d8b070';
+  R(x, O, 4, 0, 3, 7); R(x, O, 9, 0, 3, 7); R(x, '#5a3418', 5, 0, 1, 6); R(x, '#5a3418', 10, 0, 1, 6);
+  R(x, O, 4, 2, 8, 3); R(x, '#2f7d3a', 5, 3, 6, 1); R(x, '#ffffff', 7, 2, 2, 2);
+  R(x, O, 2, 6, 12, 5); R(x, B, 3, 7, 10, 3); R(x, O, 2, 10, 5, 5); R(x, O, 9, 10, 5, 5); R(x, B, 3, 10, 3, 4); R(x, B, 10, 10, 3, 4);
+  R(x, S, 4, 8, 8, 1); R(x, S, 3, 13, 3, 1); R(x, S, 10, 13, 3, 1); R(x, '#e0b23a', 5, 7, 1, 1); R(x, '#e0b23a', 10, 7, 1, 1);
+  return c;
+})();
+SPR.knife = (() => {
+  const c = mk(16, 16), x = c.getContext('2d');
+  R(x, '#4a525c', 1, 3, 9, 3); R(x, '#d5dbe2', 2, 4, 8, 1); R(x, '#eef2f6', 1, 4, 1, 1); R(x, '#9aa3ae', 3, 5, 6, 1);
+  R(x, '#4a525c', 3, 9, 1, 4); R(x, '#c9cfd6', 2, 12, 3, 1);
+  R(x, '#7a1410', 4, 6, 11, 6); R(x, '#da291c', 5, 7, 9, 4); R(x, '#f04a3c', 5, 7, 9, 1);
+  R(x, '#ffffff', 9, 7, 2, 4); R(x, '#ffffff', 8, 8, 4, 2); R(x, '#c9cfd6', 6, 9, 1, 1); R(x, '#c9cfd6', 13, 9, 1, 1);
+  return c;
+})();
+
 /* ================= Kacheln ================= */
 function tileCanvas(draw){ const c = mk(T, T); draw(c.getContext('2d')); return c; }
 function speckle(x, r, base, dark, light){
@@ -876,46 +1011,48 @@ const PEAKS = {
 /* Etappen-Extras: Kachel-Stil, Signatur-Abschnitte (Wahrzeichen-Mechaniken), zweites Wahrzeichen, alpin? */
 const STAGE_X = [
   { style:'at',      sig:['boat', 'gondolaH', 'stones'] },                         // Vorarlberg: Bodensee-Schiffe, Pfänderbahn
-  { style:'at',      sig:['gondolaV', 'spring', 'gondolaH'], lm2:'roof', alp:1 }, // Tirol: Nordkettenbahn, Goldenes Dachl
+  { style:'at',      sig:['gondolaV', 'spring', 'gondolaH'], lm2:'roof', alp:1, an:'e' }, // Tirol: Nordkettenbahn, Goldenes Dachl
   { style:'at_city', sig:['funi', 'castle', 'spring'] },                           // Salzburg: Festungsbahn
-  { style:'at',      sig:['boat', 'stones', 'spring'] },                           // Kärnten: Wörthersee
-  { style:'at',      sig:['terrace', 'spring', 'terrace'], vine:1 },              // Steiermark: Weinberge, Schöckl
-  { style:'at',      sig:['boat', 'stones', 'terrace'] },                         // Oberösterreich: Hallstatt
-  { style:'at',      sig:['terrace', 'boat', 'castle'], vine:1 },                 // Niederösterreich: Wachau
+  { style:'at',      sig:['boat', 'stones', 'spring'], an:'b' },                           // Kärnten: Wörthersee
+  { style:'at',      sig:['terrace', 'spring', 'terrace'], vine:1, an:'b' },              // Steiermark: Weinberge, Schöckl
+  { style:'at',      sig:['boat', 'stones', 'terrace'], an:'w' },                         // Oberösterreich: Hallstatt
+  { style:'at',      sig:['terrace', 'boat', 'castle'], vine:1, an:'w' },                 // Niederösterreich: Wachau
   { style:'at_city', sig:['wheel', 'spring', 'wheel'] },                           // Wien: Riesenrad im Prater
   { style:'at',      sig:['stones', 'boat', 'stones'] },                           // Burgenland: Neusiedler See
-  { style:'de_city', sig:['boat', 'crumble', 'boat'] },                            // Passau: drei Flüsse
+  { style:'de_city', sig:['boat', 'crumble', 'boat'], an:'w' },                            // Passau: drei Flüsse
   { style:'de_city', sig:['stonebridge', 'barrels', 'crumble'] },                  // Regensburg: Steinerne Brücke
   { style:'de_red',  sig:['castle', 'crumble', 'barrels'] },                       // Nürnberg: Kaiserburg (Sandstein)
-  { style:'de',      sig:['terrace', 'crumble', 'terrace'], vine:1 },             // Würzburg: Weinberge
+  { style:'de',      sig:['terrace', 'crumble', 'terrace'], vine:1, an:'w' },             // Würzburg: Weinberge
   { style:'de_city', sig:['wheel', 'barrels', 'barrels'] },                        // München: Oktoberfest
-  { style:'de',      sig:['boat', 'crumble', 'boat'] },                            // Chiemsee
-  { style:'de',      sig:['boat', 'gondolaV', 'ibexes'], lm2:'bartholomae', alp:1 }, // Berchtesgaden: Königssee
-  { style:'de',      sig:['gondolaV', 'wind', 'gondolaH', 'ice'], lm2:'skijump', alp:1 }, // Garmisch: Zugspitze
-  { style:'de',      sig:['marien', 'castle', 'crumble'], alp:1 },                 // Neuschwanstein: Marienbrücke
-  { style:'ch',      sig:['boat', 'pillars', 'wind'] },                            // Bodensee (CH)
-  { style:'ch_city', sig:['crumble', 'pillars', 'spikes'] },                       // St. Gallen
+  { style:'de',      sig:['boat', 'crumble', 'boat'], an:'w' },                            // Chiemsee
+  { style:'de',      sig:['boat', 'gondolaV', 'ibexes'], lm2:'bartholomae', alp:1, an:'be' }, // Berchtesgaden: Königssee
+  { style:'de',      sig:['gondolaV', 'wind', 'gondolaH', 'ice'], lm2:'skijump', alp:1, an:'wbe' }, // Garmisch: Zugspitze
+  { style:'de',      sig:['marien', 'castle', 'crumble'], alp:1, an:'we' },                 // Neuschwanstein: Marienbrücke
+  { style:'ch',      sig:['boat', 'pillars', 'wind'], an:'w' },                            // Bodensee (CH)
+  { style:'ch_city', sig:['crumble', 'pillars', 'spikes'], an:'w' },                       // St. Gallen
   { style:'ch_city', sig:['boat', 'pillars', 'crumble'] },                         // Zürich
-  { style:'ch',      sig:['ibexes', 'wind', 'pillars'], alp:1 },                   // Einsiedeln
-  { style:'ch_city', sig:['pillars', 'crumble', 'spikes'] },                       // Bern
+  { style:'ch',      sig:['ibexes', 'wind', 'pillars'], alp:1, an:'we' },                   // Einsiedeln
+  { style:'ch_city', sig:['pillars', 'crumble', 'spikes'], an:'b' },                       // Bern
   { style:'ch_city', sig:['boat', 'crumble', 'wind'] },                            // Basel: Rheinfähre
   { style:'ch',      sig:['jets', 'pillars', 'jets'] },                            // Genf: Jet d’Eau
-  { style:'ch',      sig:['icecave', 'pillars', 'ibexes'], alp:1 },                // Liechtenstein
-  { style:'ch',      sig:['bridge', 'funi', 'icecave', 'wind'], alp:1 },           // Luzern: Kapellbrücke, Pilatusbahn
+  { style:'ch',      sig:['icecave', 'pillars', 'ibexes'], alp:1, an:'wbe' },                // Liechtenstein
+  { style:'ch',      sig:['bridge', 'funi', 'icecave', 'wind'], alp:1, an:'wee' },           // Luzern: Kapellbrücke, Pilatusbahn
   { style:'ch',      sig:[], alp:1 }                                               // Zermatt: vertikaler Aufstieg
 ];
-// Schwierigkeit je Land: Österreich leicht (Kinder), Bayern mittel, Schweiz schwer
+// Österreich: sehr einsteigerfreundlich (viele Checkpoints, kleine Lücken mit Boden, langsame Gegner)
+// Bayern: spürbar schwerer · Schweiz: sehr schwer und taktisch (breite Lücken, schnelle Gegner, wenige Checkpoints)
 const ACTCFG = {
-  at:{ gap:[2, 3], en:[0.15, 0.3], cps:4, crumble:46, espd:0.85, coyote:9, buf:10, power:['P', 'P', 'H', 'P'], boatW:48, boatP:420, wheelP:640, jumpPlus:0.3 },
-  de:{ gap:[3, 4], en:[0.26, 0.42], cps:3, crumble:30, espd:1.0, coyote:6, buf:8, power:['P', 'H', 'P'], boatW:40, boatP:340, wheelP:520, jumpPlus:0 },
-  ch:{ gap:[4, 6], en:[0.40, 0.58], cps:3, crumble:18, espd:1.2, coyote:5, buf:6, power:['P', 'P', 'H'], boatW:32, boatP:270, wheelP:440, jumpPlus:0 }
+  at:{ gap:[2, 3], en:[0.1, 0.22], cps:6, crumble:60, espd:0.7, coyote:10, buf:12, power:['P', 'P', 'H', 'P', 'H'], boatW:48, boatP:420, wheelP:640, jumpPlus:0.4, net:true },
+  de:{ gap:[3, 4], en:[0.3, 0.48], cps:4, crumble:26, espd:1.1, coyote:6, buf:8, power:['P', 'H', 'P'], boatW:38, boatP:320, wheelP:500, jumpPlus:0 },
+  ch:{ gap:[4, 6], en:[0.48, 0.66], cps:3, crumble:15, espd:1.3, coyote:4, buf:5, power:['P', 'H'], boatW:32, boatP:250, wheelP:420, jumpPlus:0 }
 };
 const ACT_COUNT = { at:0, de:0, ch:0 }, ACT_POS = STAGE_ROWS.map(r => ACT_COUNT[r[0]]++);
 const STAGES = STAGE_ROWS.map((r, i) => {
   const X = STAGE_X[i], act = r[0], dl = ACT_POS[i] / Math.max(1, ACT_COUNT[act] - 1);
   const th = mkTheme(r[1], i, act, X);
   const st = { idx:i, act, kind:r[1], lm:r[2], lm2:X.lm2, d:i / (STAGE_ROWS.length - 1), dl, th, x:X, style:X.style, h:H, climb:i === STAGE_ROWS.length - 1 };
-  st.w = act === 'at' ? Math.round(300 + 80 * dl) : act === 'de' ? Math.round(420 + 80 * dl) : Math.round(500 + 100 * dl);
+  // Längen so gewählt, dass der ganze Run (1 → Matterhorn) mindestens rund eine Stunde dauert
+  st.w = act === 'at' ? Math.round(360 + 80 * dl) : act === 'de' ? Math.round(560 + 100 * dl) : Math.round(700 + 120 * dl);
   if (st.climb){ st.w = 25; st.h = 200; }
   st.water = !!th.water; st.ice = !!th.ice;
   st.trains = 1 + (th.city ? 1 : 0);
@@ -961,6 +1098,7 @@ function generate(b, st){
     runup();
     const g = ri(cfg.gap[0], cfg.gap[1]) - (dl < 0.25 && cfg.gap[1] > cfg.gap[0] ? 1 : 0);
     if (st.water) b.water(x, x + g - 1);
+    if (cfg.net && dl < 0.5) b.ground(x, x + g - 1, 13);   // Österreich (Anfang): flacher Boden statt Abgrund
     if (r() < 0.7) arc(x - 1, g + 2, top - 3);
     x += g; run = 0;
     if (act !== 'at' && r() < 0.4) top = Math.max(9, Math.min(12, top + (r() < 0.5 ? -1 : 1)));
@@ -1184,6 +1322,18 @@ function generate(b, st){
     hint(x0 - 9, 'jet');
     x += W; run = 0; flat(4, { en:0 });
   };
+  // Kulturschatz auf einer erhöhten Plattform: AT mit normalem Sprung, Bayern nur mit Anlauf, Schweiz nur mit Salto
+  const treasureSeg = () => {
+    toGround(); const x0 = x; flat(12, { en:0 });
+    const h = act === 'at' ? 3 : act === 'de' ? 5 : 6;
+    b.str(x0 + 5, top - h, 'AAA'); b.put(x0 + 6, top - h - 1, 'T');
+    b.str(x0 + 1, top - 2, 'CC'); b.str(x0 + 9, top - 2, 'CC');
+    hint(x0 - 6, 'treasure');
+  };
+  // Tiere je nach Land: Wolf (AT einzeln, sonst im Rudel zu zweit), Bär, Steinadler
+  const wolfSeg = () => { toGround(); const x0 = x; flat(22, { en:0, coins:3 }); const n = act === 'at' ? 1 : 2; for (let i = 0; i < n; i++) b.en('wolf', x0 + 14 + i * 5, top - 1); hint(x0 - 4, 'wolf'); };
+  const bearSeg = () => { toGround(); const x0 = x; flat(24, { en:0, coins:4 }); b.en('bear', x0 + 16, top - 1); hint(x0 - 4, 'bear'); };
+  const eagleSeg = () => { const x0 = x; flat(18, { en:0, coins:5 }); b.en('eagle', x0 + 15, 2); hint(x0 - 4, 'eagle'); };
   const ibexSeg = () => { const x0 = x; flat(18, { en:0, coins:3 }); enemy('ibex', x0 + 9, top); enemy('ibex', x0 + 15, top); };
   const barrelSeg = () => { const x0 = x; flat(20, { en:0, coins:5 }); for (const k of [8, 13, 18]) enemy('barrel', x0 + k, top); };
 
@@ -1198,6 +1348,9 @@ function generate(b, st){
   cfg.power.forEach((p, i) => queue.push({ at:0.07 + (i + 0.3) * 0.84 / cfg.power.length, f:() => blocksSeg(p === 'P' ? 'BPB' : 'QHQ') }));
   X.sig.forEach((s, i) => queue.push({ at:0.1 + (i + 0.5) * 0.82 / X.sig.length, f:SEG[s] }));
   for (let k = 0; k < st.trains; k++) queue.push({ at:0.18 + k * 0.42 + 0.05, f:trainSeg });
+  for (const at of [0.24, 0.53, 0.83]) queue.push({ at, f:treasureSeg });
+  const AN = { w:wolfSeg, b:bearSeg, e:eagleSeg }, ans = (X.an || '').split('');
+  ans.forEach((a, i) => queue.push({ at:0.2 + (i + 0.5) * 0.72 / ans.length + 0.02, f:AN[a] }));
   queue.sort((a, c) => a.at - c.at);
 
   b.scen('train', 0, { when:'play', dir:-1, start:true });
@@ -1230,6 +1383,7 @@ function generate(b, st){
   const fx = x;
   b.ground(fx, fx + 24, top);
   b.goal('sign', fx + 5, st.idx + 1);
+  if (st.lm === 'castle:salz' || st.lm === 'wheel') b.scen('mozart', fx + 1, {});   // Salzburg & Wien: Mozart spielt auf
   b.scen('train', fx + 12, { when:'clear', dir:1 });
   b.scen('flag', fx + 21, { big:true });
   b.str(fx + 2, top - 3, 'CCC');
@@ -1259,7 +1413,8 @@ function generateClimb(b, st){
   const altRow = m => Math.round(gTop - (m - 2583) / (4478 - 2583) * (gTop - summit));
   b.alts([[base, 1620], [gTop, 2583], [summit, 4478]]);
   const cpPlan = [[3260, 'Hörnlihütte · 3.260 m'], [4003, 'Solvayhütte · 4.003 m'], [4300, 'Schulter · 4.300 m']];
-  let cy = gTop, lx0 = 9, lx1 = 20, used = {};
+  let cy = gTop, lx0 = 9, lx1 = 20, used = {}, eagles = 0;
+  const trePlan = [2950, 3650, 4200];
   const once = (key, ty) => { if (!used[key]){ used[key] = 1; b.hintY(ty, key); } };
   const band = () => { const p = (gTop - cy) / (gTop - summit); return p < 0.34 ? 0 : p < 0.68 ? 1 : 2; };
   const ledge = (maxDy) => {
@@ -1280,6 +1435,7 @@ function generateClimb(b, st){
     if (w >= 5 && r() < 0.2 + bd * 0.15) b.en(bd === 0 ? 'beetle' : 'snowball', nx0 + (w >> 1), ny - 1);
     if (bd === 2 && r() < 0.35){ b.haz({ k:'icicle', x:(nx0 + 1) * T + 4, y:(ny + 1) * T }); once('icicle', ny + 4); }
     if (bd >= 1 && r() < 0.18){ b.en('chough', 22, ny - 2); }
+    else if (bd >= 1 && eagles < 4 && r() < 0.3){ eagles++; b.en('eagle', 12, ny - 7); once('eagle', ny + 2); }
     lx0 = nx0; lx1 = nx0 + w - 1; cy = ny;
   };
   const ropeWall = () => {
@@ -1333,6 +1489,7 @@ function generateClimb(b, st){
     else if (roll < [0.72, 0.72, 0.68][bd]) ropeWall();
     else if (roll < [0.86, 0.88, 0.86][bd]) traverse();
     else moverFeat();
+    if (trePlan.length && cy <= altRow(trePlan[0])){ trePlan.shift(); b.put(lx1, cy - 1, 'T'); }
   }
   while (cy - summit > 4) ledge(cy - summit - 1 > 4 ? 4 : cy - summit);
   // Gipfelgrat mit Gipfelkreuz auf 4.478 m
@@ -1344,10 +1501,11 @@ function generateClimb(b, st){
 }
 
 function makeEnemy(type, tx, ty){
-  const dims = { beetle:[14, 10], snowball:[12, 12], ibex:[16, 14], chough:[14, 8], barrel:[14, 14] };
+  const dims = { beetle:[14, 10], snowball:[12, 12], ibex:[16, 14], chough:[14, 8], barrel:[14, 14], wolf:[18, 11], bear:[24, 17], eagle:[16, 10] };
   const [w, h] = dims[type];
   const e = { type, x:tx * T + 1, y:(ty + 1) * T - h, w, h, vx:0, vy:0, dir:-1, onGround:false, active:false, dead:false, squish:false, gone:false, t:0, deadT:0, baseY:ty * T + 4, mode:'walk', mt:0 };
-  if (type === 'chough') e.y = e.baseY;
+  if (type === 'chough' || type === 'eagle') e.y = e.baseY;
+  if (type === 'bear') e.mt = 80;
   return e;
 }
 function buildLevel(idx){
@@ -1542,6 +1700,11 @@ const SFX = {
   },
   moo(){ tone(150, 0.6, 'sawtooth', 0.04, 110, 0, 0.08); tone(75, 0.6, 'triangle', 0.09, 56, 0, 0.08); },
   snort(){ noise(0.12, 0.12, 700); },
+  howl(){ tone(420, 0.35, 'sine', 0.06, 620, 0, 0.12); tone(620, 0.7, 'sine', 0.06, 470, 0.33, 0.05); },
+  growl(){ noise(0.45, 0.16, 320); tone(70, 0.45, 'sawtooth', 0.07, 55, 0, 0.05); },
+  screech(){ tone(2200, 0.18, 'sawtooth', 0.03, 1500); tone(2400, 0.28, 'sawtooth', 0.025, 1400, 0.16); },
+  treasure(){ [784, 988, 1175, 1568].forEach((f, i) => tone(f, i === 3 ? 0.35 : 0.08, 'triangle', 0.1, null, i * 0.07)); },
+  mozart(){ [67, 62, 67, 62, 67, 62, 67, 71, 74].forEach((m, i) => tone(mtof(m + 12), i === 8 ? 0.4 : 0.13, 'triangle', 0.07, null, i * (i < 6 ? 0.17 : 0.11))); },
   hurt(){ tone(520, 0.25, 'square', 0.08, 180); },
   die(){ [523, 494, 440, 392, 330, 262].forEach((f, i) => tone(f, 0.15, 'square', 0.08, null, 0.1 + i * 0.12)); },
   check(){   // Bahnhofs-Gong je nach Land
@@ -1630,7 +1793,8 @@ const G = {
   level:0, unlocked:1, lives:3, score:0, levelStartScore:0, cpScore:0, coins:0, frame:0, combo:0, best:0, newBest:false,
   cpi:-1, dieT:0, introT:0, clearT:0, clearDone:false, creditsT:0,
   lvlFrames:0, runFrames:0, runFromStart:false, bonusLeft:0, bonusTotal:0, newTime:false, oldBestTime:0,
-  record:0, newRecord:false, splits:[], bestSplits:[], certStyle:'gold'
+  record:0, newRecord:false, splits:[], bestSplits:[], certStyle:'gold',
+  gameOvers:0, tre:0, treBonus:false
 };
 const P = { x:0, y:0, w:12, h:14, vx:0, vy:0, onGround:false, face:1, big:false, inv:0, coyote:0, jumpBuf:0, anim:0, prevBottom:0, mover:null, ice:false, power:0, air:0, salto:0, rot:0, sq:0, twirl:0, rope:false, ropeCool:0 };
 let level = null, LW = 180, LH = H, camX = 0, camY = 0, camMin = 0, particles = [], popups = [], bumps = [];
@@ -1645,7 +1809,7 @@ function saveBest(){ if (G.score > G.best){ G.best = G.score; G.newBest = true; 
 // Laufender Run wird regelmäßig gesichert: Browser zu? Später an derselben Etappe mit derselben Zeit weiter.
 function saveRun(){
   if (!G.runFromStart) return;
-  store('run', JSON.stringify({ level:G.level, frames:G.runFrames, score:G.levelStartScore, coins:G.coins, lives:Math.max(3, G.lives), splits:G.splits }));
+  store('run', JSON.stringify({ level:G.level, frames:G.runFrames, score:G.levelStartScore, coins:G.coins, lives:G.state === 'gameover' ? 3 : Math.max(1, G.lives), splits:G.splits, go:G.gameOvers }));
 }
 function clearRun(){ unstore('run'); }
 function solidAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW) return true; if (ty < 0 || ty >= LH) return false; return SOLID.has(level.t[ty][tx_]); }
@@ -1698,21 +1862,22 @@ function placePlayer(){
   camY = level.vert ? Math.max(0, Math.min(LH * T - VH, P.y - VH * 0.55)) : 0; camMin = camY;
 }
 function loadLevel(idx){ level = buildLevel(idx); LW = level.w; LH = level.h; G.country = STAGES[idx].act; }
+// Kein Überspringen: Ein Run beginnt immer bei Etappe 1 oder setzt einen gespeicherten Run fort.
 function startGame(idx, resume){
   G.level = idx; G.lives = 3; G.score = 0; G.coins = 0; G.newBest = false; G.newRecord = false;
-  G.runFrames = 0; G.runFromStart = idx === 0; G.splits = [];
-  if (resume){ G.lives = resume.lives || 3; G.score = resume.score || 0; G.coins = resume.coins || 0; G.runFrames = resume.frames || 0; G.splits = resume.splits || []; G.runFromStart = true; }
+  G.runFrames = 0; G.runFromStart = true; G.splits = []; G.gameOvers = 0;
+  if (resume){ G.lives = resume.lives || 3; G.score = resume.score || 0; G.coins = resume.coins || 0; G.runFrames = resume.frames || 0; G.splits = resume.splits || []; G.gameOvers = Math.min(2, resume.go | 0); }
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   beginLevel();
 }
 function newGame(){ clearRun(); startGame(0); }
 function resumeRun(){ const rn = loadJSON('run'); if (!rn || !(rn.level >= 0 && rn.level < LEVELS.length)) return newGame(); startGame(rn.level, rn); }
-function beginLevel(){ G.cpi = -1; G.levelStartScore = G.score; G.cpScore = G.score; G.lvlFrames = 0; saveRun(); startLife(true); }
+function beginLevel(){ G.cpi = -1; G.levelStartScore = G.score; G.cpScore = G.score; G.lvlFrames = 0; G.treBonus = false; saveRun(); startLife(true); }
 function startLife(withIntro){
   loadLevel(G.level);
   particles = []; popups = []; bumps = [];
   const def = LEVELS[G.level];
-  G.combo = 0; G.clearT = 0; G.clearDone = false; G.dieT = 0; G.paused = false;
+  G.combo = 0; G.clearT = 0; G.clearDone = false; G.dieT = 0; G.paused = false; G.tre = 0;
   AU.tr = def.music.tr; AU.beat = def.music.beat;
   placePlayer(); prevJump = true;
   if (withIntro){ G.state = 'intro'; G.introT = 0; stopMusic(); SFX.intro(); }
@@ -1728,6 +1893,12 @@ function addScore(n, x, y, label){ G.score += n; if (x !== undefined) popups.pus
 function gainCoin(x, y){
   G.coins++; addScore(100); SFX.coin(); sparkle(x, y + 8, 6, G.country === 'ch' ? '#ffe58e' : '#ffffff');
   if (G.coins % 50 === 0){ G.lives++; SFX.life(); popups.push({ x, y:y - 6, text:tx().lifeUp, life:70 }); }
+}
+function gainTreasure(c, ty){
+  level.t[ty][c] = '.'; G.tre++; SFX.treasure();
+  addScore(500, c * T + 8, ty * T - 6, tx().tre[G.country] + ' ' + G.tre + '/3');
+  sparkle(c * T + 8, ty * T + 8, 16, '#ffe58e');
+  if (G.tre >= 3 && !G.treBonus){ G.treBonus = true; G.lives++; SFX.life(); popups.push({ x:c * T + 8, y:ty * T - 22, text:tx().treAll, life:100 }); }
 }
 function hurt(){
   if (P.inv > 0 || G.state !== 'play') return;
@@ -1790,7 +1961,7 @@ function bumpTile(c, ty){
   if (!bumped) return;
   if (t[ty][c] !== '.') bumps.push({ tx:c, ty, t:0 });
   for (const e of level.enemies){
-    if (e.gone || e.dead || e.type === 'chough') continue;
+    if (e.gone || e.dead || FLY.has(e.type)) continue;
     if (Math.abs(e.y + e.h - ty * T) < 3 && e.x + e.w > c * T && e.x < c * T + T){ killFlip(e); addScore(100, e.x + e.w / 2, e.y - 6); }
   }
   if (ty > 0 && t[ty - 1][c] === 'C'){ t[ty - 1][c] = '.'; gainCoin(c * T + 8, (ty - 1) * T); }
@@ -1801,6 +1972,7 @@ function collectTiles(){
   for (let ty = tp; ty <= bt; ty++) for (let c = l; c <= r; c++){
     const ch = level.t[ty][c];
     if (ch === 'C'){ level.t[ty][c] = '.'; gainCoin(c * T + 8, ty * T); }
+    else if (ch === 'T') gainTreasure(c, ty);
     else if ((ch === '^' || ch === '!') && P.y + P.h > ty * T + 9 && P.x + P.w > c * T + 2 && P.x < c * T + 14) hurt();
   }
 }
@@ -2004,9 +2176,12 @@ function updatePlay(){
   if (G.state !== 'play') return;
 
   for (const s of level.scen){
-    if (s.type !== 'cow') continue;
+    if (s.type !== 'cow' && s.type !== 'mozart') continue;
     if (s.cool > 0){ s.cool--; continue; }
-    if (P.x + P.w > s.x + 2 && P.x < s.x + 26 && P.y + P.h > s.y - 18){ s.cool = 240; SFX.moo(); popups.push({ x:s.x + 14, y:s.y - 26, text:tx().moo, life:60 }); }
+    if (P.x + P.w > s.x + 2 && P.x < s.x + 26 && P.y + P.h > s.y - 18){
+      if (s.type === 'cow'){ s.cool = 240; SFX.moo(); popups.push({ x:s.x + 14, y:s.y - 26, text:tx().moo, life:60 }); }
+      else { s.cool = 600; SFX.mozart(); addScore(250, s.x + 6, s.y - 34, tx().bravo); }
+    }
   }
   // Checkpoints der Reihe nach
   const nx = level.cps[G.cpi + 1];
@@ -2039,9 +2214,30 @@ function updateEnemies(){
     if (e.type === 'chough'){
       e.x -= 0.85 * espd; e.y = e.baseY + Math.sin(e.t * 0.05) * 18;
       if (e.x < camX - 64) e.gone = true;
-    } else {
+    } else if (e.type === 'eagle') updateEagle(e, espd);
+    else {
       let speed = (e.type === 'snowball' ? 0.65 : e.type === 'barrel' ? 1.15 : 0.5) * espd;
-      const edgeTurn = e.type === 'ibex' || vert;
+      const edgeTurn = e.type === 'ibex' || e.type === 'wolf' || e.type === 'bear' || vert;
+      if (e.type === 'wolf'){   // Wolf: heult, wenn er Murmel sieht, und sprintet dann auf ihn zu
+        e.mt++;
+        const pdx = (P.x + P.w / 2) - (e.x + e.w / 2);
+        if (e.mode === 'walk' && G.state === 'play' && e.mt > 40 && Math.abs(pdx) < 8 * T && Math.abs((P.y + P.h) - (e.y + e.h)) < 28){
+          e.mode = 'windup'; e.mt = 0; e.dir = pdx > 0 ? 1 : -1; SFX.howl(); popups.push({ x:e.x + e.w / 2, y:e.y - 10, text:tx().howl, life:40 });
+        }
+        else if (e.mode === 'windup' && e.mt > 30){ e.mode = 'charge'; e.mt = 0; }
+        else if (e.mode === 'charge' && e.mt > 110){ e.mode = 'rest'; e.mt = 0; }
+        else if (e.mode === 'rest' && e.mt > 80){ e.mode = 'walk'; e.mt = 0; }
+        speed = { walk:0.45, windup:0, charge:1.9, rest:0.35 }[e.mode] * espd;
+        if (e.mode === 'charge' && e.mt % 4 === 0) dust(e.x + e.w / 2 - e.dir * 8, e.y + e.h, 1);
+      } else if (e.type === 'bear'){   // Bär: trottet, bleibt stehen und brüllt, dreht sich dann zu Murmel
+        e.mt++;
+        if (e.mode === 'dazed'){ speed = 0; if (e.mt > 170){ e.mode = 'walk'; e.mt = 0; } }
+        else if (e.mode === 'roar'){ speed = 0; if (e.mt > 54){ e.mode = 'walk'; e.mt = 0; e.dir = (P.x + P.w / 2 > e.x + e.w / 2) ? 1 : -1; } }
+        else {
+          speed = 0.32 * espd;
+          if (e.mt > 220 && G.state === 'play' && e.x > camX - 8 && e.x < camX + VW){ e.mode = 'roar'; e.mt = 0; SFX.growl(); popups.push({ x:e.x + e.w / 2, y:e.y - 10, text:tx().brumm, life:50 }); }
+        }
+      }
       if (e.type === 'ibex'){
         e.mt++;
         const pdx = (P.x + P.w / 2) - (e.x + e.w / 2);
@@ -2063,8 +2259,17 @@ function updateEnemies(){
       if (e.y > (vert ? camY + VH + 64 : LH * T + 32)) e.gone = true;
     }
     if (G.state === 'play' && !e.dead && overlap(P, e)){
-      if (e.type !== 'ibex' && P.prevBottom <= e.y + 6 && !P.rope){
-        if (e.type === 'chough'){ killFlip(e); e.vy = -1; }
+      const fromTop = P.prevBottom <= e.y + 6 && !P.rope;
+      if (e.type === 'bear'){   // zweimal draufspringen: erst benommen, dann besiegt
+        if (fromTop){
+          if (e.mode === 'dazed'){ killFlip(e); addScore(1000, e.x + e.w / 2, e.y - 4); }
+          else { e.mode = 'dazed'; e.mt = 0; addScore(200, e.x + e.w / 2, e.y - 4); }
+          P.vy = input.jump ? -6.6 : -4.8; P.onGround = false; P.mover = null; P.twirl = 24; P.air = 0; SFX.stomp();
+        } else if (e.mode !== 'dazed') hurt();
+        continue;
+      }
+      if (e.type !== 'ibex' && fromTop){
+        if (e.type === 'chough' || e.type === 'eagle' || e.type === 'wolf'){ killFlip(e); e.vy = -1; }
         else if (e.type === 'snowball'){ e.dead = true; e.gone = true; puff(e.x + e.w / 2, e.y + e.h / 2); SFX.puff(); }
         else if (e.type === 'barrel'){ e.dead = true; e.gone = true; debris(Math.floor(e.x / T), Math.floor(e.y / T), '#a8692f'); SFX.brk(); }
         else { e.dead = true; e.squish = true; e.deadT = 0; }
@@ -2076,12 +2281,33 @@ function updateEnemies(){
     }
   }
   for (let i = 0; i < es.length; i++){
-    const a = es[i]; if (!a.active || a.dead || a.gone || a.type === 'chough') continue;
+    const a = es[i]; if (!a.active || a.dead || a.gone || FLY.has(a.type)) continue;
     for (let j = i + 1; j < es.length; j++){
-      const c = es[j]; if (!c.active || c.dead || c.gone || c.type === 'chough') continue;
+      const c = es[j]; if (!c.active || c.dead || c.gone || FLY.has(c.type)) continue;
       if (overlap(a, c)){ if (a.x < c.x){ a.dir = -1; c.dir = 1; } else { a.dir = 1; c.dir = -1; } }
     }
   }
+}
+const FLY = new Set(['chough', 'eagle']);
+// Steinadler: kreist, kündigt sich mit einem Schrei an und stürzt sich dann auf Murmels Position
+function updateEagle(e, espd){
+  e.mt++;
+  const pcx = P.x + P.w / 2, pcy = P.y + P.h / 2, ecx = e.x + e.w / 2, ecy = e.y + e.h / 2;
+  if (e.mode === 'walk'){
+    e.y += (e.baseY - e.y) * 0.05 + Math.sin(e.t * 0.06) * 0.3; e.x += Math.sin(e.t * 0.02) * 0.5;
+    e.dir = pcx > ecx ? 1 : -1;
+    if (G.state === 'play' && e.mt > 100 && Math.abs(pcx - ecx) < 130 && pcy > ecy + 20 && pcy - ecy < 190){ e.mode = 'windup'; e.mt = 0; SFX.screech(); }
+  } else if (e.mode === 'windup'){
+    e.y -= 0.4;
+    if (e.mt > 30){ const dx = pcx - ecx, dy = pcy - ecy, d = Math.hypot(dx, dy) || 1, sp = 2.5 * espd; e.vx = dx / d * sp; e.vy = dy / d * sp; e.dir = dx > 0 ? 1 : -1; e.mode = 'charge'; e.mt = 0; }
+  } else if (e.mode === 'charge'){
+    e.x += e.vx; e.y += e.vy;
+    if (e.mt > 130 || solidAt(Math.floor(ecx / T), Math.floor((e.y + e.h + 2) / T))){ e.mode = 'rest'; e.mt = 0; }
+  } else {
+    e.y += (e.baseY - e.y) * 0.04 - 0.3; e.x += e.dir * 0.6;
+    if (Math.abs(e.y - e.baseY) < 4 || e.mt > 170){ e.mode = 'walk'; e.mt = 0; }
+  }
+  if (!level.vert && e.x < camX - 120) e.gone = true;
 }
 function updateItems(){
   for (const it of level.items){
@@ -2105,7 +2331,13 @@ function updateDying(){
   if (G.dieT > 28){ P.vy = Math.min(P.vy + 0.3, 7); P.y += P.vy; }
   if (G.dieT > 150){
     G.lives--;
-    if (G.lives <= 0){ G.state = 'gameover'; saveBest(); syncUI(); }
+    if (G.lives <= 0){
+      // Game Over: 1. und 2. Mal → Etappe von vorne, 3. Mal → zurück zu Etappe 1 (Vorarlberg)
+      G.gameOvers++; saveBest(); G.cpi = -1;
+      if (G.gameOvers >= 3){ G.state = 'gameover3'; clearRun(); }
+      else { G.state = 'gameover'; G.score = G.levelStartScore; saveRun(); }
+      syncUI();
+    }
     else startLife(false);
   }
 }
@@ -2163,6 +2395,7 @@ function update(){
   pollPad();
   for (const k in input) input[k] = keyIn[k] || touchIn[k] || padIn[k];
   musicTick();
+  if (level && G.state !== 'credits') infoTick();
   if (G.paused) return;
   if (G.state === 'credits'){ G.creditsT++; if (G.creditsT > creditsLen()) endCredits(); return; }
   if (!level) return;
@@ -2567,6 +2800,18 @@ function drawVillage(x, base){   // Zermatt: Chalets, Kirche, Gornergratbahn-And
   R(bc, '#efe9dc', x + 130, base - 30, 36, 30); R(bc, '#efe9dc', x + 158, base - 62, 12, 62); bc.fillStyle = '#5a5f6a'; bc.beginPath(); bc.moveTo(x + 156, base - 62); bc.lineTo(x + 164, base - 84); bc.lineTo(x + 172, base - 62); bc.closePath(); bc.fill(); R(bc, '#e8c44a', x + 164, base - 88, 1, 4);
   R(bc, '#f5c400', x + 190, base - 24, 30, 9); R(bc, '#2b2516', x + 190, base - 24, 30, 1); R(bc, '#5e6670', x + 204, base - 15, 2, 15);
 }
+// Mozart mit Perücke, rotem Rock und Geige (Salzburg & Wien)
+function drawMozart(x, base, play, c){
+  c = c || bc;
+  const y = base - 26, b = play ? ((G.frame >> 3) & 1) : 0;
+  R(c, '#f2efe6', x + 3, y + 19, 2, 6); R(c, '#f2efe6', x + 7, y + 19, 2, 6); R(c, '#1c1a14', x + 2, y + 25, 3, 1); R(c, '#1c1a14', x + 7, y + 25, 3, 1);
+  R(c, '#9e2018', x + 2, y + 16, 8, 4);
+  R(c, '#5a120e', x + 1, y + 8, 10, 10); R(c, '#c0302a', x + 2, y + 9, 8, 8); R(c, '#e8c44a', x + 5, y + 11, 1, 1); R(c, '#e8c44a', x + 5, y + 14, 1, 1); R(c, '#ffffff', x + 5, y + 8, 2, 3);
+  R(c, '#f0c8a0', x + 3, y + 3, 5, 5); R(c, '#1c1a14', x + 4, y + 5, 1, 1);
+  R(c, '#f4f4f4', x + 3, y + 1, 6, 3); R(c, '#f4f4f4', x + 7, y + 3, 2, 4); R(c, '#dcdcdc', x + 8, y + 6, 2, 2); R(c, '#1c1a14', x + 9, y + 4, 1, 2);
+  R(c, '#8a4a1e', x - 3, y + 10, 5, 4); R(c, '#5a2a10', x - 1, y + 8, 1, 3); R(c, '#d8c8a0', x - 5 + b * 2, y + 9 - b, 8, 1);
+  if (play && (G.frame >> 4) % 3 === 0){ R(c, '#1c1a14', x + 12, y - 4 - b, 1, 4); R(c, '#1c1a14', x + 10, y - 1 - b, 3, 2); }
+}
 function drawScenery(cx){
   for (const s of level.scen){
     const x = s.x + s.off - cx; if (x < -400 || x > VW + 40) continue;
@@ -2577,6 +2822,7 @@ function drawScenery(cx){
     else if (s.type === 'vines') drawVines(x + 4, s.y);
     else if (s.type === 'kapell') drawKapell(x, s.y, s.len);
     else if (s.type === 'village') drawVillage(x, s.y);
+    else if (s.type === 'mozart') drawMozart(x + 2, s.y, s.cool > 420);
   }
 }
 function trailBands(x, y, w, h){ const tr = TRAIL[G.country], s = Math.round(h / 3); R(bc, tr[0], x, y, w, s); R(bc, tr[1], x, y + s, w, h - 2 * s); R(bc, tr[2], x, y + h - s, w, s); }
@@ -2706,6 +2952,7 @@ function drawDecos(cx){
   }
 }
 function bumpOffset(c, ty){ for (const b of bumps) if (b.tx === c && b.ty === ty) return -Math.round(Math.sin(b.t / 10 * Math.PI) * 5); return 0; }
+function treasureImg(){ return { at:SPR.medal, de:SPR.lederhose, ch:SPR.knife }[G.country]; }
 function coinImg(i){ return G.country === 'ch' ? SPR.coin[i & 3] : (G.country === 'de' ? SPR.pretzel : SPR.edel); }
 function depthShade(c, ty, dx, dy){
   let k = 0; while (k < 8 && ty - k - 1 >= 0 && SOLID.has(level.t[ty - k - 1][c])) k++;
@@ -2751,6 +2998,7 @@ function drawTiles(cx){
         case '^': bc.drawImage(TILES.spike.ice, dx, dy); break;
         case '!': bc.drawImage(TILES.spike.rock, dx, dy); break;
         case 'C': bc.drawImage(coinImg(cf + c), dx, dy + Math.round(Math.sin((G.frame + c * 9) * 0.07) * 1.4)); break;
+        case 'T': { const by = dy + Math.round(Math.sin(G.frame * 0.09) * 2); if ((G.frame >> 3) % 6 === 0) R(bc, '#fff6c0', dx + 13, by + 1, 2, 2); bc.drawImage(treasureImg(), dx, by); break; }
       }
     }
   }
@@ -2792,12 +3040,17 @@ function drawEnemies(cx){
     else if (e.type === 'snowball'){ img = SPR.snow[(e.t >> 3) & 1]; ox = 2; }
     else if (e.type === 'barrel'){ img = SPR.barrel[(e.t >> 2) & 1]; ox = 1; }
     else if (e.type === 'ibex'){ img = SPR.ibex[e.mode === 'windup' ? 0 : (e.t >> (e.mode === 'charge' ? 2 : 4)) & 1]; ox = 2; }
+    else if (e.type === 'wolf'){ img = SPR.wolf[e.mode === 'windup' ? 0 : (e.t >> (e.mode === 'charge' ? 2 : 3)) & 1]; ox = 2; }
+    else if (e.type === 'bear'){ img = e.mode === 'roar' ? SPR.bearRoar : SPR.bear[e.mode === 'dazed' ? 0 : (e.t >> 4) & 1]; ox = 2; }
+    else if (e.type === 'eagle'){ img = SPR.eagle[e.mode === 'charge' ? 2 : e.mode === 'windup' ? (e.t >> 2) & 1 : (e.t >> 3) & 1]; ox = 3; }
     else img = SPR.chough[(e.t >> 3) & 1];
     let sx = e.x - ox - cx;
-    if (sx < -24 || sx > VW + 24) continue;
-    if (e.type === 'ibex' && e.mode === 'windup') sx += (e.t >> 1) & 1 ? 1 : -1;
-    const sy = e.type === 'chough' ? e.y - 4 : e.y + e.h - 16;
+    if (sx < -32 || sx > VW + 32) continue;
+    if ((e.type === 'ibex' || e.type === 'wolf') && e.mode === 'windup') sx += (e.t >> 1) & 1 ? 1 : -1;
+    const sy = e.type === 'chough' ? e.y - 4 : e.type === 'eagle' ? e.y - 4 : e.y + e.h - img.height;
     drawSpr(img, sx, sy, e.dir > 0 && e.type !== 'barrel', e.dead && !e.squish);
+    if (e.type === 'bear' && e.mode === 'dazed' && !e.dead) for (let k = 0; k < 3; k++){ const a = G.frame * 0.12 + k * 2.1; R(bc, '#ffe58a', Math.round(sx + 6 + Math.cos(a) * 6), Math.round(sy - 2 + Math.sin(a) * 2), 2, 2); }
+    if (e.type === 'eagle' && e.mode === 'windup' && ((G.frame >> 2) & 1)) R(bc, '#ff6a4d', Math.round(sx + 8), Math.round(sy - 6), 2, 4);
   }
 }
 function drawPlayer(cx){
@@ -2946,7 +3199,9 @@ function drawHUD(s){
   txt('× ' + G.lives, 19 * s, y, fs);
   ctx.drawImage(coinImg(0), Math.round(50 * s), Math.round(2.5 * s), ic, ic);
   txt('× ' + pad(G.coins, 2), 64 * s, y, fs);
-  txt(String(G.level + 1) + '/' + LEVELS.length, 104 * s, y, fs);
+  txt(String(G.level + 1) + '/' + LEVELS.length, 100 * s, y, fs);
+  ctx.drawImage(treasureImg(), Math.round(128 * s), Math.round(2.5 * s), ic, ic);
+  txt(G.tre + '/3', 142 * s, y, fs, G.tre >= 3 ? '#ffe58a' : '#ffffff');
   txt(t.score + ' ' + pad(G.score, 6), 214 * s, y, fs, '#ffffff', 'center');
   drawClock(s, (VW - 6) * s, y);
   // Gesamt-Run-Zeit (Speedrun)
@@ -2978,6 +3233,12 @@ function drawHUD(s){
       ctx.fillStyle = i < filled ? (i < 2 ? '#7bd36a' : i < 4 ? '#f5c400' : '#ff6a4d') : 'rgba(255,255,255,0.18)';
       ctx.fillRect((32 + i * 6) * s, 22 * s, 4.6 * s, 5 * s);
     }
+  }
+  if (G.gameOvers > 0){   // Game-Over-Zähler: beim dritten geht es zurück an den Start
+    const gx = (level.vert ? 4 : 74) * s;
+    ctx.fillStyle = 'rgba(14,26,50,0.6)'; rrect(gx, 19.5 * s, 52 * s, 10 * s, 2 * s); ctx.fill();
+    txt('GAME OVER', gx + 3 * s, 21.4 * s, 5.6 * s, '#ffb4a8', 'left', 700, false);
+    for (let i = 0; i < 3; i++){ ctx.fillStyle = i < G.gameOvers ? '#ff6a4d' : 'rgba(255,255,255,0.25)'; ctx.fillRect(gx + (35 + i * 5.5) * s, 22 * s, 4 * s, 5 * s); }
   }
 }
 function panel(lines, centerY){
@@ -3101,10 +3362,17 @@ function render(){
   else if (G.state === 'gameover'){
     panel([
       [t.over, 15, '#ffb4a8', 700],
-      [t.scoreL + ' ' + pad(G.score, 6), 8, '#ffffff', 600],
+      [t.goTitle(G.gameOvers), 9, '#ffffff', 700],
+      [t.goStage(G.level + 1), 7, '#cfe0f5', 400],
+      [t.goWarn, 6.5, '#ffd9a0', 400],
+      [blink ? t.press + ': ' + t.retry(G.level + 1) : '', 7.5, '#ffe58a', 600]
+    ]);
+  } else if (G.state === 'gameover3'){
+    panel([
+      [t.go3, 15, '#ffb4a8', 700],
+      [t.go3sub, 8, '#ffffff', 600],
       [G.newBest ? t.newBest : t.best + ' ' + pad(G.best, 6), 7, '#ffd9a0', 400],
-      [G.runFromStart ? t.retryRun : '', 6.5, '#cfe0f5', 400],
-      [blink ? t.press + ': ' + (G.cpi >= 0 ? t.cpGo : t.retry(G.level + 1)) : '', 7.5, '#ffe58a', 600]
+      [blink ? t.press + ': ' + t.restart : '', 7.5, '#ffe58a', 600]
     ]);
   } else if (G.state === 'clear' && G.clearT > 80){
     const last = G.level === LEVELS.length - 1;
@@ -3126,13 +3394,41 @@ function render(){
 }
 
 /* ================= Eingabe ================= */
-const KEYS = { ArrowLeft:'left', KeyA:'left', KeyS:'left', ArrowRight:'right', KeyD:'right', KeyW:'right', ArrowUp:'jump', ArrowDown:'down', Space:'jump', KeyK:'jump', ShiftLeft:'run', ShiftRight:'run', KeyJ:'run' };
+// Tastenbelegung: feste Voreinstellung (W/S/Leertaste + Pfeile), im Tab „Steuerung“ frei änderbar, wird gespeichert
+const ACTIONS = ['right', 'left', 'jump', 'down', 'run', 'pause', 'mute'];
+const MOVES = new Set(['right', 'left', 'jump', 'down', 'run']);
+const DEF_BIND = { right:['KeyW', 'ArrowRight'], left:['KeyS', 'ArrowLeft'], jump:['Space', 'ArrowUp'], down:['ArrowDown', ''], run:['ShiftLeft', 'ShiftRight'], pause:['KeyP', 'Escape'], mute:['KeyM', ''] };
+const copyBind = src => { const o = {}; for (const a of ACTIONS) o[a] = (src && Array.isArray(src[a]) ? src[a] : DEF_BIND[a]).slice(0, 2).map(c => typeof c === 'string' ? c : ''); for (const a of ACTIONS) while (o[a].length < 2) o[a].push(''); return o; };
+let BIND = copyBind(loadJSON('tasten'));
+let kbMap = null, rebind = null;
+function codeAction(code){ if (!code) return null; for (const a of ACTIONS) if (BIND[a].includes(code)) return a; return null; }
+function codeLabel(code){
+  if (!code) return tx().keys.none;
+  const de = G.lang === 'de';
+  const named = { Space:de ? 'Leertaste' : 'Space', ArrowLeft:'←', ArrowRight:'→', ArrowUp:'↑', ArrowDown:'↓', ShiftLeft:'Shift', ShiftRight:de ? 'Shift rechts' : 'Right Shift',
+    ControlLeft:de ? 'Strg' : 'Ctrl', ControlRight:de ? 'Strg rechts' : 'Right Ctrl', AltLeft:'Alt', AltRight:'Alt Gr', Escape:'Esc', Tab:'Tab', Backspace:'⌫', CapsLock:'Caps', Enter:'Enter' };
+  if (named[code]) return named[code];
+  if (kbMap && kbMap.get(code)) return kbMap.get(code).toUpperCase();
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  if (code.startsWith('Numpad')) return 'Num ' + code.slice(6);
+  return code;
+}
+function keyLabel(a){ const k = BIND[a].filter(Boolean); return k.length ? codeLabel(k[0]) : tx().keys.none; }
+function finishRebind(code){
+  const rb = rebind; rebind = null;
+  if (code === 'Escape' || code === 'Enter'){ syncKeys(); return; }
+  if (code === 'Delete' || code === 'Backspace') BIND[rb.a][rb.i] = '';
+  else { for (const a of ACTIONS) for (let i = 0; i < 2; i++) if (BIND[a][i] === code) BIND[a][i] = ''; BIND[rb.a][rb.i] = code; }
+  store('tasten', JSON.stringify(BIND)); syncUI();
+}
 function primaryAction(fromConfirm){
   switch (G.state){
     case 'title': if (loadJSON('run')) resumeRun(); else newGame(); return;
     case 'credits': endCredits(); return;
     case 'intro': G.introT = 999; return;
-    case 'gameover': G.lives = 3; G.score = G.cpScore; G.newBest = false; startLife(true); return;   // weiter ab letztem Checkpoint
+    case 'gameover': G.lives = 3; G.score = G.levelStartScore; G.newBest = false; beginLevel(); return;   // Etappe von vorne
+    case 'gameover3': newGame(); return;                                                                 // ganz von vorne
     case 'clear':
       if (!G.clearDone) return;
       if (G.level < LEVELS.length - 1){ G.level++; beginLevel(); } else startCredits();
@@ -3153,20 +3449,22 @@ function toggleMute(){
   syncUI();
 }
 window.addEventListener('keydown', e => {
+  if (rebind){ e.preventDefault(); e.stopPropagation(); if (!e.repeat) finishRebind(e.code); return; }
   if (e.target instanceof HTMLInputElement) return;
-  const k = KEYS[e.code];
+  if (!lgdEl.hidden && (e.code === 'Escape' || e.code === 'Enter' || codeAction(e.code) === 'pause')){ e.preventDefault(); closeLegend(); return; }
+  const a = codeAction(e.code), k = MOVES.has(a) ? a : null;
   const onButton = e.target instanceof HTMLButtonElement;
   if (onButton && (e.code === 'Enter' || e.code === 'Space')) return;   // Knopf mit Tastatur bedienen
-  if (k || e.code === 'Enter') e.preventDefault();
+  if (a || e.code === 'Enter') e.preventDefault();
   if (k) keyIn[k] = true;
   if (e.repeat) return;
-  if (k || e.code === 'Enter') ensureAudio();
+  if (a || e.code === 'Enter') ensureAudio();
   if (e.code === 'Enter') primaryAction(true);
   else if (k === 'jump') primaryAction(false);
-  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
-  if (e.code === 'KeyM') toggleMute();
+  if (a === 'pause') togglePause();
+  if (a === 'mute') toggleMute();
 });
-window.addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) keyIn[k] = false; });
+window.addEventListener('keyup', e => { const a = codeAction(e.code); if (MOVES.has(a)) keyIn[a] = false; });
 window.addEventListener('blur', () => { for (const k in keyIn) keyIn[k] = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play' && !G.paused) togglePause(); });
 canvas.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); primaryAction(true); });
@@ -3334,31 +3632,92 @@ for (const b of document.querySelectorAll('#segLang button')) b.addEventListener
 $('btnMenu').addEventListener('click', () => { toTitle(); $('btnMenu').blur(); });
 $('btnPause').addEventListener('click', () => { ensureAudio(); togglePause(); $('btnPause').blur(); });
 $('btnMute').addEventListener('click', () => { ensureAudio(); toggleMute(); $('btnMute').blur(); });
-const levelsEl = $('levels'), actLabs = {}, actRows = {};
-for (const a of ACTS){
-  const row = document.createElement('div'); row.className = 'actrow';
-  const lab = document.createElement('span'); lab.className = 'alab';
-  const fl = document.createElement('i'); fl.className = 'fl ' + a;
-  const nm = document.createElement('span'); lab.append(fl, nm); row.append(lab);
-  levelsEl.append(row); actRows[a] = row; actLabs[a] = nm;
+/* ----- Tabs unter dem Spiel: Etappen-Übersicht (nur Anzeige, kein Überspringen) und Steuerung ----- */
+const tabs = { stages:[$('tabStages'), $('pnlStages')], keys:[$('tabKeys'), $('pnlKeys')] };
+let openTab = null, stgAct = null;
+function setTab(k){
+  openTab = openTab === k ? null : k;
+  if (openTab === 'stages') stgAct = null;
+  if (rebind){ rebind = null; }
+  syncUI();
 }
-const lvlButtons = STAGES.map((st, i) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'lvl';
-  b.addEventListener('click', () => { if (i >= G.unlocked) return; ensureAudio(); startGame(i); });
-  actRows[st.act].appendChild(b);
-  return b;
-});
+for (const k of Object.keys(tabs)) tabs[k][0].addEventListener('click', () => setTab(k));
+const segAct = $('segAct'), actBtns = {};
+for (const a of ACTS){
+  const b = document.createElement('button'); b.type = 'button';
+  const fl = document.createElement('i'); fl.className = 'fl ' + a; const nm = document.createElement('span');
+  b.append(fl, nm); b.addEventListener('click', () => { stgAct = a; syncUI(); });
+  segAct.append(b); actBtns[a] = [b, nm];
+}
+const stgSpans = STAGES.map((st, i) => { const sp = document.createElement('span'); sp.dataset.i = i; return sp; });
+function runLevel(){ if (['title', 'cert', 'credits'].includes(G.state)){ const rn = loadJSON('run'); return rn && rn.level >= 0 ? rn.level : 0; } return G.level; }
+function runGameOvers(){ if (['title', 'cert', 'credits'].includes(G.state)){ const rn = loadJSON('run'); return rn ? (rn.go | 0) : 0; } return G.gameOvers; }
+const keysGrid = $('keysGrid');
+$('btnKeysReset').addEventListener('click', () => { BIND = copyBind(DEF_BIND); rebind = null; store('tasten', JSON.stringify(BIND)); syncUI(); });
+function syncKeys(){
+  const t = tx().keys; keysGrid.textContent = '';
+  for (const a of ACTIONS){
+    const lab = document.createElement('span'); lab.className = 'kl'; lab.textContent = t.act[a]; keysGrid.append(lab);
+    for (let i = 0; i < 2; i++){
+      const b = document.createElement('button'); b.type = 'button';
+      const wait = rebind && rebind.a === a && rebind.i === i;
+      b.textContent = wait ? t.wait : codeLabel(BIND[a][i]);
+      if (wait) b.className = 'wait';
+      b.setAttribute('aria-label', t.act[a] + ' ' + (i + 1) + ': ' + b.textContent);
+      b.addEventListener('click', () => { rebind = { a, i }; syncKeys(); });
+      keysGrid.append(b);
+    }
+  }
+}
+/* ----- Legende im Spielbild: „i“-Knopf öffnet eine kompakte Übersicht, neue Objekte erscheinen einzeln als Mini-Info ----- */
+const lgdEl = $('lgd'), miniEl = $('mini'), seenInfo = new Set();
+let miniQ = [], miniT = 0, lgdPaused = false;
+function openLegend(){ lgdEl.hidden = false; if (G.state === 'play' && !G.paused){ togglePause(); lgdPaused = true; } syncUI(); setTimeout(() => { try { $('btnLgdClose').focus(); } catch (e){} }, 30); }
+function closeLegend(){ lgdEl.hidden = true; if (lgdPaused && G.paused) togglePause(); lgdPaused = false; syncUI(); }
+$('btnInfo').addEventListener('click', () => { ensureAudio(); if (lgdEl.hidden) openLegend(); else closeLegend(); });
+$('btnLgdClose').addEventListener('click', () => closeLegend());
+function iconCanvas(k){ const cv = document.createElement('canvas'); cv.className = 'ico'; cv.width = 20; cv.height = 16; drawIcon(cv, k); return cv; }
+function showMini(k){
+  const en = tx().lg(G.country).find(e => e[0] === k); if (!en) return;
+  miniEl.textContent = '';
+  const sp = document.createElement('span'), b = document.createElement('b'); b.textContent = en[1]; sp.append(b, en[2]);
+  miniEl.append(iconCanvas(k), sp); miniEl.classList.add('on'); miniT = 240;
+}
+const EN_INFO = { beetle:'beetle', snowball:'beetle', chough:'chough', ibex:'ibex', barrel:'barrel', wolf:'wolf', bear:'bear', eagle:'eagle' };
+const TILE_INFO = { T:'treasure', Y:'spring', X:'crumble', '|':'rope', C:'coin' };
+function infoTick(){
+  if (G.paused) return;
+  if (miniT > 0 && --miniT === 0) miniEl.classList.remove('on');
+  if (G.state !== 'play'){ if (miniT > 40) miniT = 40; return; }
+  if (G.frame % 15) return;
+  const found = [], see = (k, first) => { if (k && !seenInfo.has(k)){ seenInfo.add(k); if (first) miniQ.unshift(k); else found.push(k); } };
+  const inView = (x, y) => x > camX - 8 && x < camX + VW - 16 && y > camY - 8 && y < camY + VH;
+  for (const e of level.enemies) if (e.active && !e.dead && !e.gone && inView(e.x, e.y)) see(EN_INFO[e.type], true);   // Tiere haben Vorrang
+  for (const it of level.items) if (!it.gone && inView(it.x, it.y)) see(it.type === 'power' ? 'power' : 'life');
+  const x0 = Math.max(0, Math.floor(camX / T)), x1 = Math.min(LW - 1, Math.floor((camX + VW - 24) / T)), y0 = Math.max(0, Math.floor(camY / T)), y1 = Math.min(LH - 1, Math.floor((camY + VH) / T));
+  for (let ty = y0; ty <= y1; ty++) for (let c = x0; c <= x1; c++) see(TILE_INFO[level.t[ty][c]]);
+  for (const cp of level.cps) if (inView(cp.x, cp.y - 20)) see('flag');
+  for (const z of level.haz) if ((z.k === 'wind' && hazOn(z) && P.x + P.w > z.x0 && P.x < z.x1 && P.y < z.y1 && P.y + P.h > z.y0) || (z.k === 'icicle' && inView(z.x, z.y))) see('wind');
+  for (const m of level.movers) if (m.kind === 'train' && inView(m.x, m.y)) see('train');
+  for (const sc of level.scen) if (sc.type === 'mozart' && inView(sc.x, sc.y - 20)) see('mozart');
+  miniQ.push(...found);
+  if (!miniT && miniQ.length) showMini(miniQ.shift());
+}
 function drawIcon(c, k){
-  const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
-  const ch = G.country === 'ch';
+  const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false;
   if (k === 'coin') x.drawImage(coinImg(0), 2, 0);
   else if (k === 'power') x.drawImage(itemImg('power'), 2, 0);
   else if (k === 'life') x.drawImage(itemImg('life'), 2, 0);
-  else if (k === 'beetle') x.drawImage(SPR.beetle[0], 2, -3);
+  else if (k === 'treasure') x.drawImage(treasureImg(), 2, 0);
+  else if (k === 'beetle'){ x.drawImage(SPR.beetle[0], -2, -3); x.drawImage(SPR.snow[0], 8, 0, 12, 12); }
+  else if (k === 'chough') x.drawImage(SPR.chough[0], 2, -3);
   else if (k === 'ibex') x.drawImage(SPR.ibex[0], 0, 0);
+  else if (k === 'barrel') x.drawImage(SPR.barrel[0], 2, 0);
+  else if (k === 'wolf') x.drawImage(SPR.wolf[0], 0, 2, 20, 12);
+  else if (k === 'bear') x.drawImage(SPR.bear[0], 0, 1, 20, 14);
+  else if (k === 'eagle') x.drawImage(SPR.eagle[0], 0, 0, 20, 15);
+  else if (k === 'mozart'){ const m = mk(18, 28), mx = m.getContext('2d'); drawMozart(5, 27, false, mx); x.drawImage(m, 4, 0, 11, 16); }
   else if (k === 'speed'){ for (let i = 0; i < 5; i++) R(x, i < 2 ? '#7bd36a' : i < 4 ? '#f5c400' : '#ff6a4d', 1 + i * 4, 12 - i * 2, 3, 3 + i * 2); }
-  else if (k === 'clock'){ for (let j = 0; j < 16; j++) for (let i = 0; i < 20; i++){ const d = Math.hypot(i + 0.5 - 10, j + 0.5 - 9); if (d < 6.5) R(x, d > 5.4 ? '#2b2516' : '#fffbea', i, j); } R(x, '#e2483c', 9, 1, 2, 2); R(x, '#2b2516', 10, 5, 1, 4); R(x, '#da291c', 10, 9, 3, 1); }
   else if (k === 'salto'){ x.strokeStyle = '#f5c400'; x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); x.arc(10, 8, 5.5, 0.4, Math.PI * 1.75); x.stroke(); R(x, '#f5c400', 14, 1, 3, 3); R(x, '#f5c400', 15, 4, 2, 2); }
   else if (k === 'spring') x.drawImage(springTile(G.country, false), 2, 0);
   else if (k === 'crumble') x.drawImage(TILES.X, 2, 4);
@@ -3376,44 +3735,58 @@ function syncUI(){
   canvas.setAttribute('aria-label', t.canvas);
   menu.hidden = G.state !== 'title';
   certEl.hidden = G.state !== 'cert';
+  if (G.state === 'title' || G.state === 'cert' || G.state === 'credits'){ lgdEl.hidden = true; lgdPaused = false; }
   $('lblLang').textContent = t.menuLang;
   for (const b of document.querySelectorAll('#segLang button')) b.setAttribute('aria-pressed', String(b.dataset.v === G.lang));
   const run = loadJSON('run');
   $('btnGo').textContent = run ? t.newGame : t.go;
   $('btnCont').hidden = !run;
   if (run) $('btnCont').textContent = t.cont(run.level + 1, fmtRun(run.frames || 0));
-  $('menuInfo').textContent = t.menuInfo(G.best, G.unlocked);
+  $('menuInfo').textContent = t.menuInfo(G.best);
   $('menuRec').textContent = t.menuRec(G.record ? fmtRun(G.record) : '');
-  $('lblLevels').textContent = t.levelPick;
-  for (const a of ACTS) actLabs[a].textContent = t.acts[a];
-  lvlButtons.forEach((b, i) => {
-    const locked = i >= G.unlocked;
-    b.disabled = locked;
-    b.textContent = (i + 1) + ' · ' + stageName(i, G.lang)[0] + (locked ? ' (' + t.locked + ')' : '');
-    b.title = stageName(i, G.lang)[1];
-    b.classList.toggle('now', !locked && G.state !== 'title' && G.level === i);
-  });
   $('btnMenu').textContent = t.menu;
   $('btnPause').textContent = G.paused ? t.resume : t.pause;
   $('btnMute').textContent = AU.muted ? t.soundOn : t.soundOff;
   $('tLeft').setAttribute('aria-label', t.tLeft); $('tRight').setAttribute('aria-label', t.tRight);
   $('tRun').textContent = t.turbo; $('tJump').textContent = t.jump;
-  const L = t.legend, lg = $('legend'); lg.textContent = '';
-  const item = (keys, label, cls) => {
-    const sp = document.createElement('span'); if (cls) sp.className = cls;
-    keys.forEach((k, i) => { if (i) sp.append('/'); const kb = document.createElement('kbd'); kb.textContent = k; sp.append(kb); });
-    sp.append(' ' + label); lg.append(sp);
-  };
-  item([keyNames.KeyW, '→'], L.fwd, 'k'); item([keyNames.KeyS, '←'], L.back, 'k'); item([L.space], L.jump, 'k');
-  item([L.space], L.salto, 'k'); item(['↓'], G.lang === 'de' ? 'am Seil runter' : 'down the rope', 'k'); item(['Shift'], L.turbo, 'k'); item(['P'], L.pause, 'k'); item(['M'], L.sound, 'k');
-  const pd = document.createElement('span'); pd.textContent = L.pad; lg.append(pd);
-  const ul = $('tips'); ul.textContent = '';
-  for (const [icon, name, rest] of t.tips(c)){
-    const li = document.createElement('li'), cv = document.createElement('canvas');
-    cv.className = 'ico'; cv.width = 20; cv.height = 16; drawIcon(cv, icon);
-    const sp = document.createElement('span'), bb = document.createElement('b'); bb.textContent = name;
-    sp.append(bb, (rest.startsWith(':') ? '' : ' ') + rest);
-    li.append(cv, sp); ul.append(li);
+  // Tabs
+  $('tabStages').textContent = t.tabStages; $('tabKeys').textContent = t.tabKeys;
+  for (const k of Object.keys(tabs)){ tabs[k][0].setAttribute('aria-expanded', String(openTab === k)); tabs[k][1].hidden = openTab !== k; }
+  if (openTab === 'stages'){
+    const cur = runLevel(), act = stgAct || STAGES[cur].act;
+    for (const a of ACTS){
+      const idx = STAGES.map((st, i) => st.act === a ? i : -1).filter(i => i >= 0), done = idx.filter(i => i < cur).length;
+      actBtns[a][1].textContent = t.acts[a] + ' · ' + t.diff[a] + ' · ' + t.stgDone(done, idx.length);
+      actBtns[a][0].setAttribute('aria-pressed', String(a === act));
+    }
+    const list = $('stgList'); list.textContent = '';
+    STAGES.forEach((st, i) => {
+      if (st.act !== act) return;
+      const sp = stgSpans[i], nm = stageName(i, G.lang);
+      sp.className = i < cur ? 'done' : i === cur ? 'now' : '';
+      sp.textContent = (i < cur ? '✓ ' : i > cur ? '🔒 ' : '▶ ') + (i + 1) + ' · ' + nm[0];
+      sp.title = nm[1]; list.append(sp);
+    });
+    $('stgRule').textContent = t.stgRule;
+    const go = runGameOvers(); $('stgGo').textContent = go ? t.stgGo(go) : '';
+  }
+  if (openTab === 'keys'){
+    $('keysIntro').textContent = t.keys.intro; $('btnKeysReset').textContent = t.keys.reset; $('keysPad').textContent = t.keys.pad;
+    syncKeys();
+  }
+  // Legende im Spielbild
+  const btnI = $('btnInfo');
+  btnI.hidden = G.state === 'title' || G.state === 'cert' || G.state === 'credits';
+  btnI.title = t.infoBtn; btnI.setAttribute('aria-label', t.infoBtn); btnI.setAttribute('aria-expanded', String(!lgdEl.hidden));
+  $('lgdH').textContent = t.info + ' · ' + t.acts[c]; $('btnLgdClose').textContent = t.close;
+  if (!lgdEl.hidden){
+    const ul = $('lgdList'); ul.textContent = '';
+    for (const [icon, name, rest] of t.lg(c)){
+      if (icon === 'barrel' && c !== 'de') continue;
+      if (icon === 'mozart' && c !== 'at') continue;
+      const li = document.createElement('li'), sp = document.createElement('span'), bb = document.createElement('b');
+      bb.textContent = name; sp.append(bb, ': ' + rest); li.append(iconCanvas(icon), sp); ul.append(li);
+    }
   }
   const ce = t.cert;
   $('certH').textContent = ce.h; $('certP').textContent = ce.p; $('certLbl').textContent = ce.lbl; $('certName').placeholder = ce.ph;
@@ -3449,7 +3822,7 @@ $('btnPdf').addEventListener('click', () => { saveCert(); });
 $('btnCertClose').addEventListener('click', () => { toTitle(); });
 // Tastenbeschriftung passend zum eigenen Tastaturlayout (z. B. AZERTY), wo der Browser das verrät
 if (navigator.keyboard && navigator.keyboard.getLayoutMap){
-  navigator.keyboard.getLayoutMap().then(m => { for (const k of Object.keys(keyNames)){ const v = m.get(k); if (v) keyNames[k] = v.toUpperCase(); } syncUI(); }).catch(() => {});
+  navigator.keyboard.getLayoutMap().then(m => { kbMap = m; syncUI(); }).catch(() => {});
 }
 
 /* ================= Größe & Schleife ================= */
