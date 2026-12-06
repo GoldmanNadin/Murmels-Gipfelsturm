@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Murmels Gipfelsturm: Jump and Run durch Österreich, Bayern und die Schweiz bis aufs Matterhorn.">
+<meta name="description" content="Murmels Gipfelsturm: Jump and Run durch Österreich, Bayern, die Schweiz und Liechtenstein bis aufs Matterhorn.">
 </head>
 <body>
 <title>Murmels Gipfelsturm</title>
@@ -45,6 +45,7 @@ header{display:flex;align-items:center;gap:14px}
 .flag.ch::before{width:6px;height:20px}
 .flag.ch::after{width:20px;height:6px}
 .flag.at{height:24px;width:36px;background:linear-gradient(var(--austria) 0 33.4%,#fff 33.4% 66.6%,var(--austria) 66.6%)}
+.flag.li{height:24px;width:36px;background:radial-gradient(circle at 26% 30%,#ffd83d 0 3.5px,transparent 4px),linear-gradient(#002b7f 0 50%,#ce1126 50%)}
 .flag.de{height:24px;width:36px;background:linear-gradient(#0098d4 0 33.4%,#fff 33.4% 66.6%,#0098d4 66.6%)}
 h1{margin:0;font-family:var(--font-display);font-weight:700;font-size:clamp(24px,4.6vw,38px);line-height:1.05;letter-spacing:.02em;text-wrap:balance}
 .sub{margin:4px 0 0;color:var(--mist);font-size:14px;max-width:66ch}
@@ -67,6 +68,7 @@ canvas#game{display:block;width:100%;height:100%;touch-action:none;cursor:pointe
 .seg button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .fl{display:inline-block;flex:none;height:12px;width:18px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .fl.at{background:linear-gradient(var(--austria) 0 33.4%,#fff 33.4% 66.6%,var(--austria) 66.6%)}
+.fl.li{background:radial-gradient(circle at 26% 30%,#ffd83d 0 1.6px,transparent 2px),linear-gradient(#002b7f 0 50%,#ce1126 50%)}
 .fl.de{background:linear-gradient(#0098d4 0 33.4%,#fff 33.4% 66.6%,#0098d4 66.6%)}
 .fl.ch{width:13px;height:13px;background:linear-gradient(#fff,#fff) center/22% 64% no-repeat,linear-gradient(#fff,#fff) center/64% 22% no-repeat,var(--swiss)}
 .go{font:700 clamp(14px,2.3vw,20px)/1 var(--font-display);color:#fff;background:var(--swiss);border:0;border-bottom:3px solid #8f1a12;border-radius:8px;
@@ -262,7 +264,7 @@ const E16 = '................';
 
 /* ================= Texte (Deutsch / English) ================= */
 const ACTS = ['at', 'de', 'ch'];
-const RAIL = { at:'ÖBB', de:'DB', ch:'SBB' };
+const RAIL = { at:'ÖBB', de:'DB', ch:'SBB', li:'ÖBB' };   // Liechtenstein: Bahn wird von den ÖBB betrieben
 // Etappen: [Land, Landschaft, Wahrzeichen, de-Name, de-Zusatz, en-Name, en-Zusatz]
 const STAGE_ROWS = [
   ['at', 'lake',     'peak:at',      'Vorarlberg',       'Bregenz am Bodensee',                'Vorarlberg',        'Bregenz on Lake Constance'],
@@ -297,11 +299,11 @@ const STAGE_ROWS = [
 const I18N = {
   de: {
     h1:'Murmels Gipfelsturm',
-    sub:'Eine Reise durch Österreich, Bayern und die Schweiz: Murmel das Murmeltier erkundet 28 Etappen, vom Bodensee in Vorarlberg bis auf den Gipfel des Matterhorns.',
+    sub:'Eine Reise durch Österreich, Bayern, die Schweiz und Liechtenstein: Murmel das Murmeltier erkundet 28 Etappen, vom Bodensee in Vorarlberg bis auf den Gipfel des Matterhorns.',
     canvas:'Spielfläche von Murmels Gipfelsturm',
     menuLang:'Sprache · Language', go:'Los geht’s!',
     menuInfo:(best) => (best ? 'Bestwert ' + pad(best, 6) + '  ·  ' : '') + '28 Etappen der Reihe nach, ohne Überspringen' + (coarse ? '' : '  ·  Enter startet'),
-    acts:{ at:'Österreich', de:'Bayern', ch:'Schweiz' }, actFull:{ at:'Österreich', de:'Bayern (Deutschland)', ch:'Schweiz' },
+    acts:{ at:'Österreich', de:'Bayern', ch:'Schweiz', li:'Liechtenstein' }, actTab:{ ch:'Schweiz & Liechtenstein' }, actFull:{ at:'Österreich', de:'Bayern (Deutschland)', ch:'Schweiz' },
     pause:'Pause', resume:'Weiter', soundOff:'Ton aus', soundOn:'Ton an', menu:'Menü',
     tLeft:'Zurück', tRight:'Vorwärts', turbo:'Turbo', jump:'Sprung',
     tabStages:'Etappen', tabKeys:'Steuerung', info:'Legende', infoBtn:'Legende öffnen', close:'Schließen',
@@ -312,11 +314,11 @@ const I18N = {
     keys:{ intro:'Klicke auf ein Feld und drücke dann die neue Taste. Entf löscht die Belegung, Esc bricht ab.', wait:'Taste drücken …', none:'–', reset:'Standard wiederherstellen',
       act:{ right:'Vorwärts', left:'Zurück', jump:'Springen / Salto', down:'Am Seil runter', run:'Turbo (Vollgas)', pause:'Pause', mute:'Ton an/aus' },
       pad:'Gamepad: Steuerkreuz + A (A in der Luft = Salto), X/Y = Turbo, Start = Pause.' + (coarse ? ' Am Handy: Knöpfe unter dem Spiel.' : '') },
-    lg:c => [
+    lg:(c, l) => [
       ['coin', { at:'Edelweiß', de:'Brezel', ch:'Goldvreneli' }[c], '50 Stück = +1 Leben'],
       ['power', { at:'Mozartkugel', de:'Weißwurst', ch:'Schoggi' }[c], 'aus der Kiste: Hut auf, hält 1 Treffer aus'],
       ['life', { at:'Lebkuchenherz', de:'Wiesn-Herz', ch:'Kuhglocke' }[c], '+1 Leben'],
-      ['treasure', { at:'Mozart-Medaille', de:'Lederhose', ch:'Taschenmesser' }[c], 'Schatz: alle 3 einer Etappe = +1 Leben'],
+      ['treasure', { at:'Mozart-Medaille', de:'Lederhose', ch:'Taschenmesser', li:'Fürstenhut' }[l || c], 'Schatz: alle 3 einer Etappe = +1 Leben'],
       ['beetle', 'Käfer & Schneeball', 'einfach draufspringen'],
       ['chough', 'Dohle', 'fliegt in Wellen, draufspringen'],
       ['ibex', 'Steinbock', 'rammt mit den Hörnern: drüberhüpfen!'],
@@ -329,7 +331,7 @@ const I18N = {
       ['wind', 'Föhn, Eis & Eiszapfen', 'Wind schiebt, Eis ist glatt'],
       ['rope', 'Fixseil', 'Sprung halten = klettern'],
       ['flag', 'Checkpoint', 'Fahne, Bahnhof oder Hütte'],
-      ['train', { at:'ÖBB-Railjet', de:'DB-ICE', ch:'SBB-Zug' }[c], 'aufspringen und mitfahren'],
+      ['train', { at:'ÖBB-Railjet', de:'DB-ICE', ch:'SBB-Zug', li:'ÖBB-Zug' }[l || c], 'aufspringen und mitfahren'],
       ['salto', 'Salto', 'in der Luft nochmal springen'],
       ['mozart', 'Mozart', 'spielt in Salzburg und Wien auf']
     ],
@@ -346,7 +348,7 @@ const I18N = {
       rope:() => coarse ? 'Fixseil: Sprung gedrückt halten = hochklettern' : 'Fixseil: ' + keyLabel('jump') + ' halten = klettern, ' + keyLabel('down') + ' = runter, Richtung + Sprung = abspringen',
       rocks:'Steinschlag! Achte auf herabfallende Steine.', funi:'Fahr mit der Standseilbahn hinauf!'
     },
-    tre:{ at:'MOZART-MEDAILLE', de:'LEDERHOSE', ch:'TASCHENMESSER' }, treAll:'ALLE 3 SCHÄTZE! +1 LEBEN', brumm:'BRUMM!', howl:'AUUUH!', bravo:'BRAVO!',
+    tre:{ at:'MOZART-MEDAILLE', de:'LEDERHOSE', ch:'TASCHENMESSER', li:'FÜRSTENHUT' }, treAll:'ALLE 3 SCHÄTZE! +1 LEBEN', brumm:'BRUMM!', howl:'AUUUH!', bravo:'BRAVO!',
     goTitle:n => 'GAME OVER ' + n + ' VON 3', goStage:n => 'Etappe ' + n + ' startet von vorne.', goWarn:'Beim 3. Game Over geht es zurück nach Vorarlberg!',
     go3:'DRITTES GAME OVER', go3sub:'Zurück an den Start: Etappe 1, Vorarlberg', restart:'NEU STARTEN',
     alt:'m ü. M.', runL:'RUN', split:'Zwischenzeit', record:'Rekord', newRecord:'NEUER REKORD!', noRecord:'noch kein Rekord',
@@ -359,7 +361,8 @@ const I18N = {
         ['Gesamtzeit', 0], [time, 2], [isNew ? 'NEUER PERSÖNLICHER REKORD!' : 'Rekord: ' + rec, 1], ['', 1],
         ['DIE ROUTE', 0], ['Österreich', 1], ['Bregenz · Innsbruck · Salzburg · Klagenfurt · Graz', 3], ['Hallstatt · Melk · Wien · Neusiedler See', 3], ['', 1],
         ['Bayern', 1], ['Passau · Regensburg · Nürnberg · Würzburg · München', 3], ['Chiemsee · Berchtesgaden · Garmisch · Neuschwanstein', 3], ['', 1],
-        ['Schweiz', 1], ['Bodensee · St. Gallen · Zürich · Einsiedeln · Bern', 3], ['Basel · Genf · Vaduz · Luzern · Zermatt', 3], ['', 1],
+        ['Schweiz', 1], ['Bodensee · St. Gallen · Zürich · Einsiedeln · Bern', 3], ['Basel · Genf · Luzern · Zermatt', 3], ['', 1],
+        ['Liechtenstein', 1], ['Vaduz', 3], ['', 1],
         ['IN DEN HAUPTROLLEN', 0], ['Murmel das Murmeltier', 1], ['', 1],
         ['NEBENROLLEN', 0], ['Käfer, Schneebälle, Dohlen, Steinböcke', 3], ['Wölfe, Bären und Steinadler', 3], ['und rollende Bierfässer aus München', 3], ['', 1], ['GASTAUFTRITT', 0], ['Wolfgang Amadeus Mozart', 3], ['', 1],
         ['MUSIK', 0], ['Ländler, Polka & Schwyzerörgeli – Eigenkomposition', 3], ['', 1],
@@ -381,11 +384,11 @@ const I18N = {
   },
   en: {
     h1:'Murmel’s Summit Rush',
-    sub:'A journey through Austria, Bavaria and Switzerland: Murmel the marmot explores 28 stages, from Lake Constance in Vorarlberg all the way up to the summit of the Matterhorn.',
+    sub:'A journey through Austria, Bavaria, Switzerland and Liechtenstein: Murmel the marmot explores 28 stages, from Lake Constance in Vorarlberg all the way up to the summit of the Matterhorn.',
     canvas:'Game screen of Murmel’s Summit Rush',
     menuLang:'Sprache · Language', go:'Let’s go!',
     menuInfo:(best) => (best ? 'Best ' + pad(best, 6) + '  ·  ' : '') + '28 stages in order, no skipping' + (coarse ? '' : '  ·  Press Enter to start'),
-    acts:{ at:'Austria', de:'Bavaria', ch:'Switzerland' }, actFull:{ at:'Austria', de:'Bavaria (Germany)', ch:'Switzerland' },
+    acts:{ at:'Austria', de:'Bavaria', ch:'Switzerland', li:'Liechtenstein' }, actTab:{ ch:'Switzerland & Liechtenstein' }, actFull:{ at:'Austria', de:'Bavaria (Germany)', ch:'Switzerland' },
     pause:'Pause', resume:'Resume', soundOff:'Sound off', soundOn:'Sound on', menu:'Menu',
     tLeft:'Back', tRight:'Forward', turbo:'Turbo', jump:'Jump',
     tabStages:'Stages', tabKeys:'Controls', info:'Legend', infoBtn:'Open legend', close:'Close',
@@ -396,11 +399,11 @@ const I18N = {
     keys:{ intro:'Click a field, then press the new key. Delete clears it, Esc cancels.', wait:'Press a key …', none:'–', reset:'Restore defaults',
       act:{ right:'Forward', left:'Back', jump:'Jump / somersault', down:'Down the rope', run:'Turbo (full speed)', pause:'Pause', mute:'Sound on/off' },
       pad:'Gamepad: D-pad + A (A in mid-air = somersault), X/Y = turbo, Start = pause.' + (coarse ? ' On a phone: use the buttons below the game.' : '') },
-    lg:c => [
+    lg:(c, l) => [
       ['coin', { at:'Edelweiss', de:'Pretzel', ch:'Goldvreneli coin' }[c], '50 = +1 life'],
       ['power', { at:'Mozartkugel', de:'Weisswurst', ch:'Schoggi' }[c], 'from a crate: hat on, survives 1 hit'],
       ['life', { at:'Gingerbread heart', de:'Wiesn heart', ch:'Cowbell' }[c], '+1 life'],
-      ['treasure', { at:'Mozart medal', de:'Lederhosen', ch:'Swiss army knife' }[c], 'treasure: all 3 in a stage = +1 life'],
+      ['treasure', { at:'Mozart medal', de:'Lederhosen', ch:'Swiss army knife', li:'Prince’s hat' }[l || c], 'treasure: all 3 in a stage = +1 life'],
       ['beetle', 'Beetle & snowball', 'just stomp them'],
       ['chough', 'Chough', 'flies in waves, stomp it'],
       ['ibex', 'Ibex', 'charges with its horns: jump over!'],
@@ -430,7 +433,7 @@ const I18N = {
       rope:() => coarse ? 'Fixed rope: hold Jump to climb up' : 'Fixed rope: hold ' + keyLabel('jump') + ' to climb, ' + keyLabel('down') + ' = down, direction + jump = let go',
       rocks:'Rockfall! Watch out for falling stones.', funi:'Ride the funicular up!'
     },
-    tre:{ at:'MOZART MEDAL', de:'LEDERHOSEN', ch:'SWISS ARMY KNIFE' }, treAll:'ALL 3 TREASURES! +1 LIFE', brumm:'GRRR!', howl:'AWOOO!', bravo:'BRAVO!',
+    tre:{ at:'MOZART MEDAL', de:'LEDERHOSEN', ch:'SWISS ARMY KNIFE', li:'PRINCE’S HAT' }, treAll:'ALL 3 TREASURES! +1 LIFE', brumm:'GRRR!', howl:'AWOOO!', bravo:'BRAVO!',
     goTitle:n => 'GAME OVER ' + n + ' OF 3', goStage:n => 'Stage ' + n + ' starts again from the beginning.', goWarn:'On the 3rd game over you go back to Vorarlberg!',
     go3:'THIRD GAME OVER', go3sub:'Back to the start: stage 1, Vorarlberg', restart:'START OVER',
     alt:'m a.s.l.', runL:'RUN', split:'Split', record:'Record', newRecord:'NEW RECORD!', noRecord:'no record yet',
@@ -443,7 +446,8 @@ const I18N = {
         ['Total time', 0], [time, 2], [isNew ? 'NEW PERSONAL RECORD!' : 'Record: ' + rec, 1], ['', 1],
         ['THE ROUTE', 0], ['Austria', 1], ['Bregenz · Innsbruck · Salzburg · Klagenfurt · Graz', 3], ['Hallstatt · Melk · Vienna · Lake Neusiedl', 3], ['', 1],
         ['Bavaria', 1], ['Passau · Regensburg · Nuremberg · Würzburg · Munich', 3], ['Chiemsee · Berchtesgaden · Garmisch · Neuschwanstein', 3], ['', 1],
-        ['Switzerland', 1], ['Lake Constance · St. Gallen · Zurich · Einsiedeln · Bern', 3], ['Basel · Geneva · Vaduz · Lucerne · Zermatt', 3], ['', 1],
+        ['Switzerland', 1], ['Lake Constance · St. Gallen · Zurich · Einsiedeln · Bern', 3], ['Basel · Geneva · Lucerne · Zermatt', 3], ['', 1],
+        ['Liechtenstein', 1], ['Vaduz', 3], ['', 1],
         ['STARRING', 0], ['Murmel the marmot', 1], ['', 1],
         ['ALSO STARRING', 0], ['Beetles, snowballs, choughs, ibexes', 3], ['wolves, bears and golden eagles', 3], ['and rolling beer barrels from Munich', 3], ['', 1], ['GUEST APPEARANCE', 0], ['Wolfgang Amadeus Mozart', 3], ['', 1],
         ['MUSIC', 0], ['Ländler, polka & Schwyzerörgeli – original tunes', 3], ['', 1],
@@ -763,6 +767,15 @@ SPR.knife = (() => {
   R(x, '#ffffff', 9, 7, 2, 4); R(x, '#ffffff', 8, 8, 4, 2); R(x, '#c9cfd6', 6, 9, 1, 1); R(x, '#c9cfd6', 13, 9, 1, 1);
   return c;
 })();
+// Fürstenhut (Liechtenstein): goldene Krone mit rotem Futter
+SPR.crown = (() => {
+  const c = mk(16, 16), x = c.getContext('2d'), O = '#6a4a08', Gd = '#e8b923', L = '#ffe27a';
+  R(x, O, 2, 6, 12, 7); R(x, '#b0151c', 3, 7, 10, 4); R(x, '#e2343b', 3, 7, 10, 1);
+  R(x, O, 2, 11, 12, 3); R(x, Gd, 3, 11, 10, 2); R(x, L, 3, 11, 10, 1);
+  for (const px of [3, 7, 11]){ R(x, O, px - 1, 3, 4, 5); R(x, Gd, px, 4, 2, 4); R(x, L, px, 4, 1, 2); }
+  R(x, O, 7, 0, 2, 3); R(x, Gd, 7, 1, 2, 1); R(x, '#2a5bd7', 5, 12, 2, 1); R(x, '#2a5bd7', 9, 12, 2, 1);
+  return c;
+})();
 
 /* ================= Kacheln ================= */
 function tileCanvas(draw){ const c = mk(T, T); draw(c.getContext('2d')); return c; }
@@ -1035,22 +1048,25 @@ const STAGE_X = [
   { style:'ch_city', sig:['pillars', 'crumble', 'spikes'], an:'b' },                       // Bern
   { style:'ch_city', sig:['boat', 'crumble', 'wind'] },                            // Basel: Rheinfähre
   { style:'ch',      sig:['jets', 'pillars', 'jets'] },                            // Genf: Jet d’Eau
-  { style:'ch',      sig:['icecave', 'pillars', 'ibexes'], alp:1, an:'wbe' },                // Liechtenstein
-  { style:'ch',      sig:['bridge', 'funi', 'icecave', 'wind'], alp:1, an:'wee' },           // Luzern: Kapellbrücke, Pilatusbahn
-  { style:'ch',      sig:[], alp:1 }                                               // Zermatt: vertikaler Aufstieg
+  { style:'ch',      sig:['icecave', 'pillars', 'ibexes', 'spikes'], alp:1, an:'wbe', fin:1, land:'li' },     // Liechtenstein (eigenes Land, liegt aber auf der Route der dritten Reiseetappe)
+  { style:'ch',      sig:['bridge', 'funi', 'icecave', 'wind', 'pillars'], alp:1, an:'wbee', fin:1 },           // Luzern: Kapellbrücke, Pilatusbahn
+  { style:'ch',      sig:[], alp:1, fin:1 }                                               // Zermatt: vertikaler Aufstieg
 ];
 // Österreich: sehr einsteigerfreundlich (viele Checkpoints, kleine Lücken mit Boden, langsame Gegner)
-// Bayern: spürbar schwerer · Schweiz: sehr schwer und taktisch (breite Lücken, schnelle Gegner, wenige Checkpoints)
+// Bayern: deutlich schwerer (mittelschwer) · Schweiz: sehr schwer und taktisch (breite Lücken, schnelle Gegner, wenige Checkpoints)
+// Finale (Liechtenstein, Luzern, Zermatt): nochmals schwerer, siehe FINALE
 const ACTCFG = {
   at:{ gap:[2, 3], en:[0.1, 0.22], cps:6, crumble:60, espd:0.7, coyote:10, buf:12, power:['P', 'P', 'H', 'P', 'H'], boatW:48, boatP:420, wheelP:640, jumpPlus:0.4, net:true },
-  de:{ gap:[3, 4], en:[0.3, 0.48], cps:4, crumble:26, espd:1.1, coyote:6, buf:8, power:['P', 'H', 'P'], boatW:38, boatP:320, wheelP:500, jumpPlus:0 },
+  de:{ gap:[3, 5], en:[0.4, 0.58], cps:3, crumble:20, espd:1.25, coyote:5, buf:7, power:['P', 'H'], boatW:34, boatP:290, wheelP:460, jumpPlus:0 },
   ch:{ gap:[4, 6], en:[0.48, 0.66], cps:3, crumble:15, espd:1.3, coyote:4, buf:5, power:['P', 'H'], boatW:32, boatP:250, wheelP:420, jumpPlus:0 }
 };
+const FINALE = { gap:[5, 6], en:[0.66, 0.8], crumble:11, espd:1.55, coyote:3, buf:4, power:['H'], boatW:28, boatP:220, wheelP:380 };
 const ACT_COUNT = { at:0, de:0, ch:0 }, ACT_POS = STAGE_ROWS.map(r => ACT_COUNT[r[0]]++);
 const STAGES = STAGE_ROWS.map((r, i) => {
   const X = STAGE_X[i], act = r[0], dl = ACT_POS[i] / Math.max(1, ACT_COUNT[act] - 1);
   const th = mkTheme(r[1], i, act, X);
-  const st = { idx:i, act, kind:r[1], lm:r[2], lm2:X.lm2, d:i / (STAGE_ROWS.length - 1), dl, th, x:X, style:X.style, h:H, climb:i === STAGE_ROWS.length - 1 };
+  const cfg = Object.assign({}, ACTCFG[act], X.fin ? FINALE : {});
+  const st = { idx:i, act, land:X.land || act, cfg, fin:!!X.fin, kind:r[1], lm:r[2], lm2:X.lm2, d:i / (STAGE_ROWS.length - 1), dl, th, x:X, style:X.style, h:H, climb:i === STAGE_ROWS.length - 1 };
   // Längen so gewählt, dass der ganze Run (1 → Matterhorn) mindestens rund eine Stunde dauert
   st.w = act === 'at' ? Math.round(360 + 80 * dl) : act === 'de' ? Math.round(560 + 100 * dl) : Math.round(700 + 120 * dl);
   if (st.climb){ st.w = 25; st.h = 200; }
@@ -1066,7 +1082,7 @@ const stageName = (i, lang) => { const r = STAGE_ROWS[i]; return lang === 'en' ?
 
 /* ----- Horizontale Etappen: Abschnitte werden nach Plan (Checkpoints, Power-ups, Wahrzeichen-Mechaniken) und Zufall zusammengesetzt ----- */
 function generate(b, st){
-  const r = rng(9100 + st.idx * 131), act = st.act, cfg = ACTCFG[act], dl = st.dl, LEN = st.w, th = st.th, X = st.x;
+  const r = rng(9100 + st.idx * 131), act = st.act, cfg = st.cfg, dl = st.dl, LEN = st.w, th = st.th, X = st.x;
   const lerp = (a, c) => a + (c - a) * dl;
   const ri = (a, c) => a + ((r() * (c - a + 1)) | 0);
   const alpine = X.alp || th.ice;
@@ -1374,6 +1390,8 @@ function generate(b, st){
     if (act !== 'at') add(crumbleSeg, act === 'de' ? 1 : 2);
     if (act === 'ch'){ add(pillarsSeg, 2); add(spikesSeg, 1); if (dl > 0.3) add(windSeg, 1); }
     if (act === 'de' && th.city) add(barrelSeg, 1);
+    if (act === 'de'){ add(pillarsSeg, 1); if (dl > 0.4) add(spikesSeg, 1); }
+    if (st.fin){ add(gapSeg, 2); add(clusterSeg, 2); add(spikesSeg, 1); }
     if (X.vine) add(terraceSeg, 2);
     pick[(r() * pick.length) | 0]();
   }
@@ -1419,12 +1437,13 @@ function generateClimb(b, st){
   const band = () => { const p = (gTop - cy) / (gTop - summit); return p < 0.34 ? 0 : p < 0.68 ? 1 : 2; };
   const ledge = (maxDy) => {
     const bd = band(), dy = Math.min(maxDy || 9, ri(3, bd === 0 ? 3 : 4));
-    const w = Math.max(3, Math.min(9, ri(6, 9) - bd * 2 - (r() < 0.5 ? 1 : 0)));
+    const w = Math.max(3, Math.min(9, ri(5, 8) - bd * 2 - (r() < 0.5 ? 1 : 0)));
     let nx0 = -1;
     const maxD = bd === 2 ? 4 : 3, minD = bd === 0 ? 0 : 1;
     for (let k = 0; k < 30 && nx0 < 0; k++){
       const c = ri(2, 22 - w + 1), c1 = c + w - 1, dist = c > lx1 ? c - lx1 : (c1 < lx0 ? lx0 - c1 : 0);
-      if (dist <= maxD && dist >= minD) nx0 = c;
+      let room = true; for (let x = c; x <= c1 && room; x++) if (!'.C'.includes(b.get(x, cy - dy - 1))) room = false;
+      if (room && dist <= maxD && dist >= minD) nx0 = c;
     }
     if (nx0 < 0){   // sicherer Ersatz: direkt neben dem aktuellen Vorsprung
       nx0 = lx1 + 1 + minD + w - 1 <= 22 ? lx1 + 1 + minD : Math.max(2, lx0 - minD - w);
@@ -1432,10 +1451,10 @@ function generateClimb(b, st){
     const ny = cy - dy, ice = bd === 2 && r() < 0.5;
     b.fill(nx0, ny, nx0 + w - 1, ny, ice ? '~' : '=');
     if (r() < 0.6) b.str(nx0 + 1, ny - 1, 'C'.repeat(Math.min(3, w - 2)));
-    if (w >= 5 && r() < 0.2 + bd * 0.15) b.en(bd === 0 ? 'beetle' : 'snowball', nx0 + (w >> 1), ny - 1);
-    if (bd === 2 && r() < 0.35){ b.haz({ k:'icicle', x:(nx0 + 1) * T + 4, y:(ny + 1) * T }); once('icicle', ny + 4); }
+    if (w >= 4 && r() < 0.3 + bd * 0.15) b.en(bd === 0 ? 'beetle' : 'snowball', nx0 + (w >> 1), ny - 1);
+    if (bd >= 1 && r() < (bd === 2 ? 0.5 : 0.25)){ b.haz({ k:'icicle', x:(nx0 + 1) * T + 4, y:(ny + 1) * T }); once('icicle', ny + 4); }
     if (bd >= 1 && r() < 0.18){ b.en('chough', 22, ny - 2); }
-    else if (bd >= 1 && eagles < 4 && r() < 0.3){ eagles++; b.en('eagle', 12, ny - 7); once('eagle', ny + 2); }
+    else if (bd >= 1 && eagles < 6 && r() < 0.35){ eagles++; b.en('eagle', 12, ny - 7); once('eagle', ny + 2); }
     lx0 = nx0; lx1 = nx0 + w - 1; cy = ny;
   };
   const ropeWall = () => {
@@ -1452,15 +1471,16 @@ function generateClimb(b, st){
     for (let y = tp - 2; y <= cy + 1; y++) if (b.get(rx, y) === '.') b.put(rx, y, '|');
     b.str(bx0 + 1, tp - 1, 'CC');
     once('rope', cy);
-    if (bd >= 1 && r() < 0.55){ b.haz({ k:'rock', x0:Math.min(rx, bx0) * T, x1:(Math.max(rx, bx1) + 1) * T, y0:(tp - 6) * T, y1:cy * T, period:ri(140, 200), ph:ri(0, 120) }); once('rocks', cy); }
+    if (r() < [0.3, 0.7, 0.85][bd]){ b.haz({ k:'rock', x0:Math.min(rx, bx0) * T, x1:(Math.max(rx, bx1) + 1) * T, y0:(tp - 6) * T, y1:cy * T, period:ri(140, 200), ph:ri(0, 120) }); once('rocks', cy); }
     lx0 = bx0; lx1 = bx1; cy = tp;
   };
   const traverse = () => {
+    if (lastMover){ ledge(); return; }   // nie auf der Bahn eines Bretts (sonst sperrt der Steg den Weg)
     const bd = band(), right = (lx0 + lx1) / 2 < 12;
     const ex0 = right ? 19 : 2, ex1 = right ? 22 : 5;
     const s0 = right ? lx1 + 1 : ex1 + 1, s1 = right ? ex0 - 1 : lx0 - 1;
     if (s1 - s0 < 4){ ledge(); return; }
-    for (let x = s0; x <= s1; x++) b.put(x, cy, (bd >= 1 && x > s0 + 1 && x < s1 - 1 && r() < 0.3 + bd * 0.1) ? 'X' : 'W');
+    for (let x = s0; x <= s1; x++) if (b.get(x, cy) === '.') b.put(x, cy, (bd >= 1 && x > s0 + 1 && x < s1 - 1 && r() < 0.3 + bd * 0.1) ? 'X' : 'W');
     b.fill(ex0, cy, ex1, cy, '=');
     b.str(s0 + 1, cy - 2, 'C'.repeat(Math.max(1, s1 - s0 - 1)));
     if (bd >= 1) once('crumble', cy + 2);
@@ -1473,22 +1493,26 @@ function generateClimb(b, st){
     const ex0 = right ? 19 : 2, ex1 = right ? 22 : 5;
     const a = right ? Math.max(2, lx0) : Math.min(21, lx1 - 1), bb = right ? ex0 - 2 : ex1 + 1;
     if (Math.abs(bb - a) < 5){ ledge(); return; }
-    b.mover(a, ny, bb, ny, 300 - bd * 40, ri(0, 200), 32, bd === 2 ? 'floe' : 'plank');
+    // Bahn braucht Kopffreiheit: kein Fels direkt darüber, sonst schiebt das Brett Murmel in die Wand
+    for (let x = Math.min(a, bb); x <= Math.max(a, bb) + 2; x++) for (const y of [ny - 2, ny - 1, ny]) if (!'.C|'.includes(b.get(x, y))){ ledge(); return; }
+    b.mover(a, ny, bb, ny, 270 - bd * 40, ri(0, 200), 32, bd === 2 ? 'floe' : 'plank');
     b.fill(ex0, ny, ex1, ny, '=');
     b.str(ex0, ny - 1, 'CC');
-    lx0 = ex0; lx1 = ex1; cy = ny;
+    lx0 = ex0; lx1 = ex1; cy = ny; lastMover = true;
   };
+  let lastMover = false;
   while (cy > summit + 5){
     if (cpPlan.length && cy <= altRow(cpPlan[0][0])){
       const [, name] = cpPlan.shift(), ny = cy - 3;
       b.fill(4, ny, 20, ny, '='); b.cp(8, 'hut', ny, name); b.str(14, ny - 1, 'CCCC');
       lx0 = 4; lx1 = 20; cy = ny; continue;
     }
-    const bd = band(), roll = r();
+    const bd = band(), roll = r(), wasMover = lastMover;
     if (roll < [0.5, 0.42, 0.42][bd]) ledge();
     else if (roll < [0.72, 0.72, 0.68][bd]) ropeWall();
     else if (roll < [0.86, 0.88, 0.86][bd]) traverse();
     else moverFeat();
+    if (wasMover) lastMover = false;
     if (trePlan.length && cy <= altRow(trePlan[0])){ trePlan.shift(); b.put(lx1, cy - 1, 'T'); }
   }
   while (cy - summit > 4) ledge(cy - summit - 1 > 4 ? 4 : cy - summit);
@@ -1789,7 +1813,7 @@ function loadNum(k){ return parseInt(loadStr(k) || '0', 10) || 0; }
 function loadJSON(k){ try { return JSON.parse(loadStr(k) || 'null'); } catch (e){ return null; } }
 const navLang = (navigator.language || 'en').toLowerCase();
 const G = {
-  state:'title', paused:false, lang:navLang.startsWith('de') ? 'de' : 'en', country:'at',
+  state:'title', paused:false, lang:navLang.startsWith('de') ? 'de' : 'en', country:'at', land:'at',
   level:0, unlocked:1, lives:3, score:0, levelStartScore:0, cpScore:0, coins:0, frame:0, combo:0, best:0, newBest:false,
   cpi:-1, dieT:0, introT:0, clearT:0, clearDone:false, creditsT:0,
   lvlFrames:0, runFrames:0, runFromStart:false, bonusLeft:0, bonusTotal:0, newTime:false, oldBestTime:0,
@@ -1803,7 +1827,7 @@ const keyIn = { left:false, right:false, jump:false, run:false, down:false }, to
 let prevJump = false;
 const tx = () => I18N[G.lang];
 const lvName = i => { const nm = stageName(i, G.lang); return { name:nm[0], sub:nm[1] }; };
-const AC = () => ACTCFG[level.def.act];
+const AC = () => level.def.cfg;
 
 function saveBest(){ if (G.score > G.best){ G.best = G.score; G.newBest = true; store('bestwert', G.best); } }
 // Laufender Run wird regelmäßig gesichert: Browser zu? Später an derselben Etappe mit derselben Zeit weiter.
@@ -1812,8 +1836,10 @@ function saveRun(){
   store('run', JSON.stringify({ level:G.level, frames:G.runFrames, score:G.levelStartScore, coins:G.coins, lives:G.state === 'gameover' ? 3 : Math.max(1, G.lives), splits:G.splits, go:G.gameOvers }));
 }
 function clearRun(){ unstore('run'); }
-function solidAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW) return true; if (ty < 0 || ty >= LH) return false; return SOLID.has(level.t[ty][tx_]); }
-function oneWayAt(tx_, ty){ return tx_ >= 0 && tx_ < LW && ty >= 0 && ty < LH && ONEWAY.has(level.t[ty][tx_]); }
+// Im Matterhorn-Aufstieg sind Holzstege (auch bröckelnde) wie Felsvorsprünge von unten durchspringbar: wer abrutscht, kommt immer wieder hoch
+const THIN = new Set(['W', 'X']);
+function solidAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW) return true; if (ty < 0 || ty >= LH) return false; const c = level.t[ty][tx_]; return SOLID.has(c) && !(level.vert && THIN.has(c)); }
+function oneWayAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW || ty < 0 || ty >= LH) return false; const c = level.t[ty][tx_]; return ONEWAY.has(c) || (level.vert && THIN.has(c)); }
 function tileAt(tx_, ty){ return (tx_ >= 0 && tx_ < LW && ty >= 0 && ty < LH) ? level.t[ty][tx_] : '.'; }
 function overlap(a, b){ return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 function overlapsSolid(e){
@@ -1861,7 +1887,7 @@ function placePlayer(){
   camX = Math.max(0, Math.min(LW * T - VW, P.x + P.w / 2 - VW / 2));
   camY = level.vert ? Math.max(0, Math.min(LH * T - VH, P.y - VH * 0.55)) : 0; camMin = camY;
 }
-function loadLevel(idx){ level = buildLevel(idx); LW = level.w; LH = level.h; G.country = STAGES[idx].act; }
+function loadLevel(idx){ level = buildLevel(idx); LW = level.w; LH = level.h; G.country = STAGES[idx].act; G.land = STAGES[idx].land; }
 // Kein Überspringen: Ein Run beginnt immer bei Etappe 1 oder setzt einen gespeicherten Run fort.
 function startGame(idx, resume){
   G.level = idx; G.lives = 3; G.score = 0; G.coins = 0; G.newBest = false; G.newRecord = false;
@@ -1896,7 +1922,7 @@ function gainCoin(x, y){
 }
 function gainTreasure(c, ty){
   level.t[ty][c] = '.'; G.tre++; SFX.treasure();
-  addScore(500, c * T + 8, ty * T - 6, tx().tre[G.country] + ' ' + G.tre + '/3');
+  addScore(500, c * T + 8, ty * T - 6, tx().tre[G.land || G.country] + ' ' + G.tre + '/3');
   sparkle(c * T + 8, ty * T + 8, 16, '#ffe58e');
   if (G.tre >= 3 && !G.treBonus){ G.treBonus = true; G.lives++; SFX.life(); popups.push({ x:c * T + 8, y:ty * T - 22, text:tx().treAll, life:100 }); }
 }
@@ -2698,12 +2724,21 @@ function drawHills(cx){
     } else if (it.k === 'flaghouse'){   // Schweizer Chalet mit Fahne
       R(bc, '#4a2a16', sx - 6, base - 9, 13, 8); R(bc, '#8a5228', sx - 5, base - 8, 11, 7); R(bc, '#3a2213', sx - 8, base - 11, 17, 2);
       R(bc, '#ffffff', sx - 3, base - 6, 2, 2); R(bc, '#ffffff', sx + 2, base - 6, 2, 2);
-      R(bc, '#8a929c', sx + 9, base - 20, 1, 19); R(bc, '#da291c', sx + 10, base - 20, 5, 5); R(bc, '#ffffff', sx + 12, base - 19, 1, 3); R(bc, '#ffffff', sx + 11, base - 18, 3, 1);
+      R(bc, '#8a929c', sx + 9, base - 20, 1, 19);
+      if (G.land === 'li'){ R(bc, '#002b7f', sx + 10, base - 20, 6, 2); R(bc, '#ce1126', sx + 10, base - 18, 6, 2); R(bc, '#ffd83d', sx + 11, base - 20, 1, 1); }
+      else { R(bc, '#da291c', sx + 10, base - 20, 5, 5); R(bc, '#ffffff', sx + 12, base - 19, 1, 3); R(bc, '#ffffff', sx + 11, base - 18, 3, 1); }
     }
   }
 }
 function drawFlag(x, y, n){
-  if (G.country === 'ch'){
+  if (G.land === 'li'){
+    const w = Math.round(n * 1.4), h = Math.round(n * 0.93), hh = Math.round(h / 2), k = Math.max(2, Math.round(n * 0.22));
+    for (let i = 0; i < w; i++){
+      const off = Math.round(Math.sin(G.frame * 0.1 - i * 0.4) * (i / w) * 2);
+      R(bc, '#002b7f', x + i, y + off, 1, hh); R(bc, '#ce1126', x + i, y + off + hh, 1, h - hh);
+      if (i >= 2 && i < 2 + k + 1) R(bc, '#ffd83d', x + i, y + off + 2 + ((i - 2) % 2 ? 0 : 1), 1, k - ((i - 2) % 2 ? 0 : 1));
+    }
+  } else if (G.country === 'ch'){
     const arm = 2 * Math.round(n * 0.1), len = 2 * Math.round(n * 0.33), c0 = (n - arm) / 2, l0 = (n - len) / 2;
     for (let i = 0; i < n; i++){
       const off = Math.round(Math.sin(G.frame * 0.1 - i * 0.45) * (i / n) * 2);
@@ -2952,7 +2987,7 @@ function drawDecos(cx){
   }
 }
 function bumpOffset(c, ty){ for (const b of bumps) if (b.tx === c && b.ty === ty) return -Math.round(Math.sin(b.t / 10 * Math.PI) * 5); return 0; }
-function treasureImg(){ return { at:SPR.medal, de:SPR.lederhose, ch:SPR.knife }[G.country]; }
+function treasureImg(){ return G.land === 'li' ? SPR.crown : { at:SPR.medal, de:SPR.lederhose, ch:SPR.knife }[G.country]; }
 function coinImg(i){ return G.country === 'ch' ? SPR.coin[i & 3] : (G.country === 'de' ? SPR.pretzel : SPR.edel); }
 function depthShade(c, ty, dx, dy){
   let k = 0; while (k < 8 && ty - k - 1 >= 0 && SOLID.has(level.t[ty - k - 1][c])) k++;
@@ -3166,7 +3201,13 @@ function txt(s, x, y, size, color, align, weight, shadow){
 }
 function rrect(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 function badge(cx, cy, size){
-  if (G.country === 'ch'){
+  if (G.land === 'li'){
+    const w = size * 1.4, h = size * 0.93;
+    ctx.fillStyle = '#002b7f'; ctx.fillRect(cx - w / 2, cy - h / 2, w, h / 2);
+    ctx.fillStyle = '#ce1126'; ctx.fillRect(cx - w / 2, cy, w, h / 2);
+    ctx.fillStyle = '#ffd83d'; const k = size * 0.22, kx = cx - w / 2 + w * 0.14, ky = cy - h / 2 + h * 0.12;
+    ctx.fillRect(kx, ky + k * 0.4, k * 1.3, k * 0.6); ctx.fillRect(kx, ky, k * 0.3, k * 0.5); ctx.fillRect(kx + k * 0.5, ky - k * 0.15, k * 0.3, k * 0.6); ctx.fillRect(kx + k, ky, k * 0.3, k * 0.5);
+  } else if (G.country === 'ch'){
     ctx.fillStyle = '#da291c'; rrect(cx - size / 2, cy - size / 2, size, size, size * 0.12); ctx.fill();
     ctx.fillStyle = '#ffffff'; const a = size * 0.2, l = size * 0.64;
     ctx.fillRect(cx - a / 2, cy - l / 2, a, l); ctx.fillRect(cx - l / 2, cy - a / 2, l, a);
@@ -3265,7 +3306,7 @@ function introSign(){
   ctx.fillStyle = tr[1]; ctx.fillRect(x + w - 6 * s, y + h / 2 - 6 * s, tip + 12 * s, 12 * s);
   ctx.restore();
   const cx = x + (w - 6 * s) / 2;
-  txt(t.stageOf + ' ' + (G.level + 1) + ' ' + t.of + ' ' + LEVELS.length + '  ·  ' + t.acts[G.country], cx, y + 9 * s, 7 * s, '#1c1a14', 'center', 600, false);
+  txt(t.stageOf + ' ' + (G.level + 1) + ' ' + t.of + ' ' + LEVELS.length + '  ·  ' + t.acts[G.land || G.country], cx, y + 9 * s, 7 * s, '#1c1a14', 'center', 600, false);
   const nm = lv.name.toUpperCase(); let fs = 20 * s;
   ctx.font = `700 ${Math.round(fs)}px ${FONT}`;
   const mw = ctx.measureText(nm).width; if (mw > w - 24 * s) fs *= (w - 24 * s) / mw;
@@ -3299,7 +3340,7 @@ function drawHint(s){
 }
 function drawSignText(s){
   const g = level.goal; if (g.type !== 'sign' || s < 1.4) return;
-  const label = [stageName(g.sign, G.lang)[0], RAIL[G.country]];
+  const label = [stageName(g.sign, G.lang)[0], RAIL[G.land || G.country]];
   const x = (g.x - camX - 8) * s, w = 38 * s; if (x > canvas.width || x + w < 0) return;
   txt(label[0], x + 19 * s, (g.y - camY - 35.6) * s, 4.6 * s, '#1c1a14', 'center', 700, false);
   txt(label[1], x + 19 * s, (g.y - camY - 24.6) * s, 4.6 * s, '#1c1a14', 'center', 600, false);
@@ -3678,7 +3719,7 @@ $('btnInfo').addEventListener('click', () => { ensureAudio(); if (lgdEl.hidden) 
 $('btnLgdClose').addEventListener('click', () => closeLegend());
 function iconCanvas(k){ const cv = document.createElement('canvas'); cv.className = 'ico'; cv.width = 20; cv.height = 16; drawIcon(cv, k); return cv; }
 function showMini(k){
-  const en = tx().lg(G.country).find(e => e[0] === k); if (!en) return;
+  const en = tx().lg(G.country, G.land).find(e => e[0] === k); if (!en) return;
   miniEl.textContent = '';
   const sp = document.createElement('span'), b = document.createElement('b'); b.textContent = en[1]; sp.append(b, en[2]);
   miniEl.append(iconCanvas(k), sp); miniEl.classList.add('on'); miniT = 240;
@@ -3731,7 +3772,7 @@ function syncUI(){
   document.documentElement.lang = G.lang;
   $('h1').textContent = t.h1;
   $('sub').textContent = t.sub;
-  $('hdrFlag').className = 'flag ' + c;
+  $('hdrFlag').className = 'flag ' + (G.land || c);
   canvas.setAttribute('aria-label', t.canvas);
   menu.hidden = G.state !== 'title';
   certEl.hidden = G.state !== 'cert';
@@ -3756,7 +3797,7 @@ function syncUI(){
     const cur = runLevel(), act = stgAct || STAGES[cur].act;
     for (const a of ACTS){
       const idx = STAGES.map((st, i) => st.act === a ? i : -1).filter(i => i >= 0), done = idx.filter(i => i < cur).length;
-      actBtns[a][1].textContent = t.acts[a] + ' · ' + t.diff[a] + ' · ' + t.stgDone(done, idx.length);
+      actBtns[a][1].textContent = ((t.actTab || {})[a] || t.acts[a]) + ' · ' + t.diff[a] + ' · ' + t.stgDone(done, idx.length);
       actBtns[a][0].setAttribute('aria-pressed', String(a === act));
     }
     const list = $('stgList'); list.textContent = '';
@@ -3778,7 +3819,7 @@ function syncUI(){
   const btnI = $('btnInfo');
   btnI.hidden = G.state === 'title' || G.state === 'cert' || G.state === 'credits';
   btnI.title = t.infoBtn; btnI.setAttribute('aria-label', t.infoBtn); btnI.setAttribute('aria-expanded', String(!lgdEl.hidden));
-  $('lgdH').textContent = t.info + ' · ' + t.acts[c]; $('btnLgdClose').textContent = t.close;
+  $('lgdH').textContent = t.info + ' · ' + t.acts[G.land || c]; $('btnLgdClose').textContent = t.close;
   if (!lgdEl.hidden){
     const ul = $('lgdList'); ul.textContent = '';
     for (const [icon, name, rest] of t.lg(c)){
