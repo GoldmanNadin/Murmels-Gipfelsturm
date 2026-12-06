@@ -1035,22 +1035,25 @@ const STAGE_X = [
   { style:'ch_city', sig:['pillars', 'crumble', 'spikes'], an:'b' },                       // Bern
   { style:'ch_city', sig:['boat', 'crumble', 'wind'] },                            // Basel: Rheinfähre
   { style:'ch',      sig:['jets', 'pillars', 'jets'] },                            // Genf: Jet d’Eau
-  { style:'ch',      sig:['icecave', 'pillars', 'ibexes'], alp:1, an:'wbe' },                // Liechtenstein
-  { style:'ch',      sig:['bridge', 'funi', 'icecave', 'wind'], alp:1, an:'wee' },           // Luzern: Kapellbrücke, Pilatusbahn
-  { style:'ch',      sig:[], alp:1 }                                               // Zermatt: vertikaler Aufstieg
+  { style:'ch',      sig:['icecave', 'pillars', 'ibexes', 'spikes'], alp:1, an:'wbe', fin:1 },                // Liechtenstein
+  { style:'ch',      sig:['bridge', 'funi', 'icecave', 'wind', 'pillars'], alp:1, an:'wbee', fin:1 },           // Luzern: Kapellbrücke, Pilatusbahn
+  { style:'ch',      sig:[], alp:1, fin:1 }                                               // Zermatt: vertikaler Aufstieg
 ];
 // Österreich: sehr einsteigerfreundlich (viele Checkpoints, kleine Lücken mit Boden, langsame Gegner)
-// Bayern: spürbar schwerer · Schweiz: sehr schwer und taktisch (breite Lücken, schnelle Gegner, wenige Checkpoints)
+// Bayern: deutlich schwerer (mittelschwer) · Schweiz: sehr schwer und taktisch (breite Lücken, schnelle Gegner, wenige Checkpoints)
+// Finale (Liechtenstein, Luzern, Zermatt): nochmals schwerer, siehe FINALE
 const ACTCFG = {
   at:{ gap:[2, 3], en:[0.1, 0.22], cps:6, crumble:60, espd:0.7, coyote:10, buf:12, power:['P', 'P', 'H', 'P', 'H'], boatW:48, boatP:420, wheelP:640, jumpPlus:0.4, net:true },
-  de:{ gap:[3, 4], en:[0.3, 0.48], cps:4, crumble:26, espd:1.1, coyote:6, buf:8, power:['P', 'H', 'P'], boatW:38, boatP:320, wheelP:500, jumpPlus:0 },
+  de:{ gap:[3, 5], en:[0.4, 0.58], cps:3, crumble:20, espd:1.25, coyote:5, buf:7, power:['P', 'H'], boatW:34, boatP:290, wheelP:460, jumpPlus:0 },
   ch:{ gap:[4, 6], en:[0.48, 0.66], cps:3, crumble:15, espd:1.3, coyote:4, buf:5, power:['P', 'H'], boatW:32, boatP:250, wheelP:420, jumpPlus:0 }
 };
+const FINALE = { gap:[5, 6], en:[0.66, 0.8], crumble:11, espd:1.55, coyote:3, buf:4, power:['H'], boatW:28, boatP:220, wheelP:380 };
 const ACT_COUNT = { at:0, de:0, ch:0 }, ACT_POS = STAGE_ROWS.map(r => ACT_COUNT[r[0]]++);
 const STAGES = STAGE_ROWS.map((r, i) => {
   const X = STAGE_X[i], act = r[0], dl = ACT_POS[i] / Math.max(1, ACT_COUNT[act] - 1);
   const th = mkTheme(r[1], i, act, X);
-  const st = { idx:i, act, kind:r[1], lm:r[2], lm2:X.lm2, d:i / (STAGE_ROWS.length - 1), dl, th, x:X, style:X.style, h:H, climb:i === STAGE_ROWS.length - 1 };
+  const cfg = Object.assign({}, ACTCFG[act], X.fin ? FINALE : {});
+  const st = { idx:i, act, cfg, fin:!!X.fin, kind:r[1], lm:r[2], lm2:X.lm2, d:i / (STAGE_ROWS.length - 1), dl, th, x:X, style:X.style, h:H, climb:i === STAGE_ROWS.length - 1 };
   // Längen so gewählt, dass der ganze Run (1 → Matterhorn) mindestens rund eine Stunde dauert
   st.w = act === 'at' ? Math.round(360 + 80 * dl) : act === 'de' ? Math.round(560 + 100 * dl) : Math.round(700 + 120 * dl);
   if (st.climb){ st.w = 25; st.h = 200; }
@@ -1066,7 +1069,7 @@ const stageName = (i, lang) => { const r = STAGE_ROWS[i]; return lang === 'en' ?
 
 /* ----- Horizontale Etappen: Abschnitte werden nach Plan (Checkpoints, Power-ups, Wahrzeichen-Mechaniken) und Zufall zusammengesetzt ----- */
 function generate(b, st){
-  const r = rng(9100 + st.idx * 131), act = st.act, cfg = ACTCFG[act], dl = st.dl, LEN = st.w, th = st.th, X = st.x;
+  const r = rng(9100 + st.idx * 131), act = st.act, cfg = st.cfg, dl = st.dl, LEN = st.w, th = st.th, X = st.x;
   const lerp = (a, c) => a + (c - a) * dl;
   const ri = (a, c) => a + ((r() * (c - a + 1)) | 0);
   const alpine = X.alp || th.ice;
@@ -1374,6 +1377,8 @@ function generate(b, st){
     if (act !== 'at') add(crumbleSeg, act === 'de' ? 1 : 2);
     if (act === 'ch'){ add(pillarsSeg, 2); add(spikesSeg, 1); if (dl > 0.3) add(windSeg, 1); }
     if (act === 'de' && th.city) add(barrelSeg, 1);
+    if (act === 'de'){ add(pillarsSeg, 1); if (dl > 0.4) add(spikesSeg, 1); }
+    if (st.fin){ add(gapSeg, 2); add(clusterSeg, 2); add(spikesSeg, 1); }
     if (X.vine) add(terraceSeg, 2);
     pick[(r() * pick.length) | 0]();
   }
@@ -1419,12 +1424,13 @@ function generateClimb(b, st){
   const band = () => { const p = (gTop - cy) / (gTop - summit); return p < 0.34 ? 0 : p < 0.68 ? 1 : 2; };
   const ledge = (maxDy) => {
     const bd = band(), dy = Math.min(maxDy || 9, ri(3, bd === 0 ? 3 : 4));
-    const w = Math.max(3, Math.min(9, ri(6, 9) - bd * 2 - (r() < 0.5 ? 1 : 0)));
+    const w = Math.max(3, Math.min(9, ri(5, 8) - bd * 2 - (r() < 0.5 ? 1 : 0)));
     let nx0 = -1;
     const maxD = bd === 2 ? 4 : 3, minD = bd === 0 ? 0 : 1;
     for (let k = 0; k < 30 && nx0 < 0; k++){
       const c = ri(2, 22 - w + 1), c1 = c + w - 1, dist = c > lx1 ? c - lx1 : (c1 < lx0 ? lx0 - c1 : 0);
-      if (dist <= maxD && dist >= minD) nx0 = c;
+      let room = true; for (let x = c; x <= c1 && room; x++) if (!'.C'.includes(b.get(x, cy - dy - 1))) room = false;
+      if (room && dist <= maxD && dist >= minD) nx0 = c;
     }
     if (nx0 < 0){   // sicherer Ersatz: direkt neben dem aktuellen Vorsprung
       nx0 = lx1 + 1 + minD + w - 1 <= 22 ? lx1 + 1 + minD : Math.max(2, lx0 - minD - w);
@@ -1432,10 +1438,10 @@ function generateClimb(b, st){
     const ny = cy - dy, ice = bd === 2 && r() < 0.5;
     b.fill(nx0, ny, nx0 + w - 1, ny, ice ? '~' : '=');
     if (r() < 0.6) b.str(nx0 + 1, ny - 1, 'C'.repeat(Math.min(3, w - 2)));
-    if (w >= 5 && r() < 0.2 + bd * 0.15) b.en(bd === 0 ? 'beetle' : 'snowball', nx0 + (w >> 1), ny - 1);
-    if (bd === 2 && r() < 0.35){ b.haz({ k:'icicle', x:(nx0 + 1) * T + 4, y:(ny + 1) * T }); once('icicle', ny + 4); }
+    if (w >= 4 && r() < 0.3 + bd * 0.15) b.en(bd === 0 ? 'beetle' : 'snowball', nx0 + (w >> 1), ny - 1);
+    if (bd >= 1 && r() < (bd === 2 ? 0.5 : 0.25)){ b.haz({ k:'icicle', x:(nx0 + 1) * T + 4, y:(ny + 1) * T }); once('icicle', ny + 4); }
     if (bd >= 1 && r() < 0.18){ b.en('chough', 22, ny - 2); }
-    else if (bd >= 1 && eagles < 4 && r() < 0.3){ eagles++; b.en('eagle', 12, ny - 7); once('eagle', ny + 2); }
+    else if (bd >= 1 && eagles < 6 && r() < 0.35){ eagles++; b.en('eagle', 12, ny - 7); once('eagle', ny + 2); }
     lx0 = nx0; lx1 = nx0 + w - 1; cy = ny;
   };
   const ropeWall = () => {
@@ -1452,15 +1458,16 @@ function generateClimb(b, st){
     for (let y = tp - 2; y <= cy + 1; y++) if (b.get(rx, y) === '.') b.put(rx, y, '|');
     b.str(bx0 + 1, tp - 1, 'CC');
     once('rope', cy);
-    if (bd >= 1 && r() < 0.55){ b.haz({ k:'rock', x0:Math.min(rx, bx0) * T, x1:(Math.max(rx, bx1) + 1) * T, y0:(tp - 6) * T, y1:cy * T, period:ri(140, 200), ph:ri(0, 120) }); once('rocks', cy); }
+    if (r() < [0.3, 0.7, 0.85][bd]){ b.haz({ k:'rock', x0:Math.min(rx, bx0) * T, x1:(Math.max(rx, bx1) + 1) * T, y0:(tp - 6) * T, y1:cy * T, period:ri(140, 200), ph:ri(0, 120) }); once('rocks', cy); }
     lx0 = bx0; lx1 = bx1; cy = tp;
   };
   const traverse = () => {
+    if (lastMover){ ledge(); return; }   // nie auf der Bahn eines Bretts (sonst sperrt der Steg den Weg)
     const bd = band(), right = (lx0 + lx1) / 2 < 12;
     const ex0 = right ? 19 : 2, ex1 = right ? 22 : 5;
     const s0 = right ? lx1 + 1 : ex1 + 1, s1 = right ? ex0 - 1 : lx0 - 1;
     if (s1 - s0 < 4){ ledge(); return; }
-    for (let x = s0; x <= s1; x++) b.put(x, cy, (bd >= 1 && x > s0 + 1 && x < s1 - 1 && r() < 0.3 + bd * 0.1) ? 'X' : 'W');
+    for (let x = s0; x <= s1; x++) if (b.get(x, cy) === '.') b.put(x, cy, (bd >= 1 && x > s0 + 1 && x < s1 - 1 && r() < 0.3 + bd * 0.1) ? 'X' : 'W');
     b.fill(ex0, cy, ex1, cy, '=');
     b.str(s0 + 1, cy - 2, 'C'.repeat(Math.max(1, s1 - s0 - 1)));
     if (bd >= 1) once('crumble', cy + 2);
@@ -1473,22 +1480,26 @@ function generateClimb(b, st){
     const ex0 = right ? 19 : 2, ex1 = right ? 22 : 5;
     const a = right ? Math.max(2, lx0) : Math.min(21, lx1 - 1), bb = right ? ex0 - 2 : ex1 + 1;
     if (Math.abs(bb - a) < 5){ ledge(); return; }
-    b.mover(a, ny, bb, ny, 300 - bd * 40, ri(0, 200), 32, bd === 2 ? 'floe' : 'plank');
+    // Bahn braucht Kopffreiheit: kein Fels direkt darüber, sonst schiebt das Brett Murmel in die Wand
+    for (let x = Math.min(a, bb); x <= Math.max(a, bb) + 2; x++) for (const y of [ny - 2, ny - 1, ny]) if (!'.C|'.includes(b.get(x, y))){ ledge(); return; }
+    b.mover(a, ny, bb, ny, 270 - bd * 40, ri(0, 200), 32, bd === 2 ? 'floe' : 'plank');
     b.fill(ex0, ny, ex1, ny, '=');
     b.str(ex0, ny - 1, 'CC');
-    lx0 = ex0; lx1 = ex1; cy = ny;
+    lx0 = ex0; lx1 = ex1; cy = ny; lastMover = true;
   };
+  let lastMover = false;
   while (cy > summit + 5){
     if (cpPlan.length && cy <= altRow(cpPlan[0][0])){
       const [, name] = cpPlan.shift(), ny = cy - 3;
       b.fill(4, ny, 20, ny, '='); b.cp(8, 'hut', ny, name); b.str(14, ny - 1, 'CCCC');
       lx0 = 4; lx1 = 20; cy = ny; continue;
     }
-    const bd = band(), roll = r();
+    const bd = band(), roll = r(), wasMover = lastMover;
     if (roll < [0.5, 0.42, 0.42][bd]) ledge();
     else if (roll < [0.72, 0.72, 0.68][bd]) ropeWall();
     else if (roll < [0.86, 0.88, 0.86][bd]) traverse();
     else moverFeat();
+    if (wasMover) lastMover = false;
     if (trePlan.length && cy <= altRow(trePlan[0])){ trePlan.shift(); b.put(lx1, cy - 1, 'T'); }
   }
   while (cy - summit > 4) ledge(cy - summit - 1 > 4 ? 4 : cy - summit);
@@ -1803,7 +1814,7 @@ const keyIn = { left:false, right:false, jump:false, run:false, down:false }, to
 let prevJump = false;
 const tx = () => I18N[G.lang];
 const lvName = i => { const nm = stageName(i, G.lang); return { name:nm[0], sub:nm[1] }; };
-const AC = () => ACTCFG[level.def.act];
+const AC = () => level.def.cfg;
 
 function saveBest(){ if (G.score > G.best){ G.best = G.score; G.newBest = true; store('bestwert', G.best); } }
 // Laufender Run wird regelmäßig gesichert: Browser zu? Später an derselben Etappe mit derselben Zeit weiter.
@@ -1812,8 +1823,10 @@ function saveRun(){
   store('run', JSON.stringify({ level:G.level, frames:G.runFrames, score:G.levelStartScore, coins:G.coins, lives:G.state === 'gameover' ? 3 : Math.max(1, G.lives), splits:G.splits, go:G.gameOvers }));
 }
 function clearRun(){ unstore('run'); }
-function solidAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW) return true; if (ty < 0 || ty >= LH) return false; return SOLID.has(level.t[ty][tx_]); }
-function oneWayAt(tx_, ty){ return tx_ >= 0 && tx_ < LW && ty >= 0 && ty < LH && ONEWAY.has(level.t[ty][tx_]); }
+// Im Matterhorn-Aufstieg sind Holzstege (auch bröckelnde) wie Felsvorsprünge von unten durchspringbar: wer abrutscht, kommt immer wieder hoch
+const THIN = new Set(['W', 'X']);
+function solidAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW) return true; if (ty < 0 || ty >= LH) return false; const c = level.t[ty][tx_]; return SOLID.has(c) && !(level.vert && THIN.has(c)); }
+function oneWayAt(tx_, ty){ if (tx_ < 0 || tx_ >= LW || ty < 0 || ty >= LH) return false; const c = level.t[ty][tx_]; return ONEWAY.has(c) || (level.vert && THIN.has(c)); }
 function tileAt(tx_, ty){ return (tx_ >= 0 && tx_ < LW && ty >= 0 && ty < LH) ? level.t[ty][tx_] : '.'; }
 function overlap(a, b){ return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 function overlapsSolid(e){
