@@ -2469,6 +2469,7 @@ function drawLandmark(cx){
     drawBregenzPavilion(pavilionX, 174);
     drawBregenzTower(pavilionX + 112, 175);
   }
+  if (level.idx === 3) drawLindwurm(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 157);
   if (level.idx === 7) drawViennaPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 172);
   if (!isPeakStage()) drawLm(level.def.lm, Math.round(200 + (level.idx === 4 ? 0.28 : 0.55) * maxCam * 0.08 - cx * 0.08));
   if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + 0.2 * maxCam * 0.08 - cx * 0.08));
@@ -2618,6 +2619,39 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Klagenfurter Lindwurmbrunnen nach der Pixelvorlage.
+function drawLindwurm(ox, base){
+  const left=Math.round(ox)-59, top=Math.round(base)-70;
+  if(left>VW+10||left+118<-10)return;
+  const stone='#89917f', light='#b1b59d', dark='#626f60';
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  // Zusammenhängende Sockel unter Lindwurm, Becken und Herkules.
+  r(4,67,113,3,stone);r(7,70,107,Math.max(0,VH-base),dark);
+  r(7,60,47,7,dark);r(6,58,50,3,light);
+  for(const x of [12,25,38])r(x,62,8,3,light);
+  // Körper, aufgerichteter Hals und geöffneter Drachenkopf.
+  shape([[7,55],[7,49],[15,49],[15,44],[23,40],[33,40],[41,34],[45,29],[51,26],[54,22],[64,22],[67,25],[69,25],[69,29],[64,31],[59,31],[56,36],[55,41],[49,45],[44,50],[39,53],[22,55]],stone);
+  shape([[18,45],[27,43],[33,45],[43,38],[49,31],[53,29],[57,24],[63,24],[62,28],[56,30],[54,36],[46,44],[35,49],[21,51]],light);
+  r(54,22,3,4,light);r(51,20,3,4,light);r(58,25,2,3,dark);
+  r(62,31,8,4,dark);r(58,35,12,2,light);r(61,32,1,2,light);r(65,32,1,2,light);
+  // Gekringelter Schwanz mit offenem Innenraum.
+  shape([[22,49],[15,50],[9,47],[6,42],[6,36],[9,32],[14,31],[18,33],[20,37],[18,41],[14,41],[14,38],[16,38],[15,35],[11,35],[9,38],[10,42],[14,45],[22,45]],light);
+  // Großer, gefalteter Flügel und kräftige Standbeine.
+  shape([[23,44],[20,36],[17,33],[15,29],[20,25],[28,23],[43,23],[48,25],[48,28],[44,31],[44,38],[38,40],[32,47]],dark);
+  shape([[18,29],[25,26],[43,26],[45,28],[36,28],[28,32],[26,37],[22,35]],stone);
+  shape([[23,37],[29,34],[39,33],[39,35],[32,36],[27,41]],light);
+  for(const x of [22,42]){r(x,49,5,8,stone);r(x-2,56,10,2,light);}
+  // Wasserstrahl aus dem Maul in die Brunnenschale.
+  for(let d=0;d<12;d++){const x=69+Math.floor(d*0.75),y=35+Math.floor(d*d*0.13);r(x,y,2,3,'#9cc9cc');if(d%3===0)r(x+1,y,1,1,'#e1f3eb');}
+  r(60,53,30,2,light);r(62,55,26,3,stone);r(65,58,20,3,stone);r(71,61,8,5,dark);r(68,66,14,2,light);
+  // Herkules mit erhobener Keule auf dem rechten Podest.
+  r(94,52,21,3,light);r(96,55,17,10,stone);r(100,57,9,7,light);r(95,65,20,3,light);
+  r(100,8,6,7,light);r(98,10,3,3,light);r(102,14,4,4,dark);
+  shape([[98,18],[108,18],[110,27],[108,31],[111,35],[108,43],[108,51],[104,51],[104,39],[102,35],[100,39],[100,51],[96,51],[97,36],[96,30],[98,26]],stone);
+  r(98,19,10,3,light);r(100,23,4,6,light);r(103,32,5,3,light);
+  r(108,15,3,10,light);r(110,13,2,7,light);r(109,2,2,12,dark);
 }
 // Grazer Uhrturm nach Bildvorlage: zwei Zifferblätter und umlaufender Holzgang.
 function drawGrazClockTower(ox, base){
@@ -2972,6 +3006,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 3){
+      const fountainX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= fountainX - 59 && sx - 20 <= fountainX + 59) continue;
+    }
     if (level.idx === 4){
       const towerX = Math.round(200 + 0.28 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= towerX - 30 && sx - 20 <= towerX + 30) continue;
