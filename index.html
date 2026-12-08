@@ -2937,6 +2937,11 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 7){
+      // Freie Sicht auf die ganze Schlossfassade, auch bei unterschiedlicher Parallaxe.
+      const palaceX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= palaceX - 96 && sx - 20 <= palaceX + 96) continue;
+    }
     const base = Math.round(hillY(it.x)) + 3, h = it.h;
     // Ein ebenes Fundament verbindet die gesamte Gebäudebreite mit dem Hang.
     const footprint = { house:[-( (9 + it.c * 3) >> 1), 9 + it.c * 3], chalet:[-5, 11], flaghouse:[-6, 16], church:[-7, 15] }[it.k];
