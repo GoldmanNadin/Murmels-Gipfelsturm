@@ -2529,6 +2529,7 @@ function drawLm(spec, ox){
       rc(-3, -22, 6, 22, '#6b5a48');
       break; }
     case 'castle': {
+      if (v === 'kaiser'){ drawNurembergCastle(ox, oy - 8); break; }
       if (v === 'salz'){ drawSalzburgFortress(ox, oy - 8); break; }
       if (v === 'neu'){
         cliff('#7d7a72'); rc(-26, -62, 52, 28, '#f2efe6');
@@ -2627,6 +2628,52 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Nürnberger Kaiserburg nach Vorlage, mit Felsplateau und Fachwerk am Burgtor.
+function drawNurembergCastle(ox, base){
+  const left=Math.round(ox)-85, top=Math.round(base)-109;
+  if(left>VW+10||left+170<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  const wall='#c7b28d', light='#e2c99e', shade='#a99478', roof='#a86e50', darkRoof='#805b45', win='#65736d';
+  // Ein zusammenhängender Fels trägt jeden Trakt der Oberburg.
+  shape([[0,109],[5,92],[13,86],[23,77],[41,76],[50,68],[75,68],[88,64],[115,64],[135,69],[151,80],[162,94],[170,109]],'#89847a');
+  r(0,109,170,Math.max(0,VH-base),'#7a825a');
+  for(const [x,y,w] of [[22,86,17],[53,77,13],[71,82,16],[93,75,19],[139,90,16]]){
+    shape([[x,y+12],[x+5,y+5],[x+w,y],[x+w+2,y+2],[x+8,y+8],[x+3,y+14]],'#b2a79a');
+  }
+  const block=(x,y,w,h)=>{r(x,y,w,h,wall);r(x+w-4,y,4,h,shade);};
+  const hip=(x,y,w,h)=>{shape([[x-2,y],[x+5,y-h],[x+w-7,y-h],[x+w+2,y]],roof);r(x-2,y,w+4,2,darkRoof);};
+  r(16,68,132,20,'#89847a'); // Fels trägt die volle Breite der Oberburg.
+  block(16,54,132,22);hip(16,54,132,13);
+  r(31,35,3,7,roof);r(101,30,4,11,roof);
+  for(let x=22;x<144;x+=9)r(x,59,3,4,win);
+  for(const x of [83,99]){r(x,47,5,5,light);shape([[x-1,47],[x+2,43],[x+6,47]],darkRoof);r(x+1,48,2,3,win);}
+  // Linker Viereckturm, ohne Lücke am unteren Felsanschluss.
+  block(48,33,26,42);r(49,33,3,42,light);hip(48,33,26,9);
+  r(47,34,28,3,shade);for(const x of [53,64])r(x,35,3,3,shade);
+  for(const x of [56,63])r(x,46,3,4,win);
+  // Hoher runder Sinwellturm mit konischem Ziegeldach.
+  block(118,25,24,49);r(121,27,3,46,light);r(117,25,26,3,shade);
+  for(let y=2;y<25;y++){const half=1+Math.floor((y-2)*0.58);r(130-half,y,half*2+1,1,roof);r(130,y,half+1,1,'#946549');}
+  r(116,25,28,2,darkRoof);
+  for(const y of [37,48,59])r(129,y,3,4,win);
+  // Untere Wehrmauer verbindet Burgtor und Fachwerkhäuser.
+  block(4,96,156,13);r(4,95,156,2,light);
+  for(let x=4;x<160;x+=9)r(x,91,5,5,light);
+  block(20,83,22,26);hip(20,83,22,13);
+  r(26,99,10,10,'#665245');r(28,97,6,2,'#665245');r(30,95,2,2,'#665245');
+  // Fachwerkhäuser gehören zur Vorlage, keine zufälligen Häuser vor der Burg.
+  const house=(x,y,w,h)=>{
+    block(x,y,w,h);shape([[x-2,y],[x+w/2,y-14],[x+w+2,y]],darkRoof);
+    shape([[x+2,y],[x+w/2,y-10],[x+w-2,y]],light);
+    for(const yy of [y,y+9,y+19])r(x,yy,w,2,'#654c37');
+    for(const xx of [x,x+w/2,x+w-2])r(xx,y,2,h,'#654c37');
+    for(const wx of [x+5,x+w-8])for(const yy of [y+3,y+22])if(yy+4<y+h)r(wx,yy,3,4,win);
+    for(let d=0;d<7;d++){r(x+2+d,y+16-d,2,1,'#654c37');r(x+w-4-d,y+16-d,2,1,'#654c37');}
+  };
+  house(97,77,28,32);house(128,87,27,22);
+  for(const [x,y] of [[1,106],[46,103],[84,105],[160,104]]){r(x,y,8,4,'#75874b');r(x+2,y-2,4,2,'#75874b');}
 }
 // Regensburger Dom nach Vorlage: gotische Steintürme und rotes Langhausdach.
 function drawRegensburgCathedral(ox, base){
@@ -3291,6 +3338,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 11){
+      const castleX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= castleX - 85 && sx - 20 <= castleX + 85) continue;
+    }
     if (level.idx === 10){
       const cathedralX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= cathedralX - 65 && sx - 20 <= cathedralX + 65) continue;
