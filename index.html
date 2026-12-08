@@ -2677,34 +2677,46 @@ function drawHallstatt(ox, base){
   if(left>VW+10||left+160<-10)return;
   const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
   const shape=(pts,c)=>poly(pts,c,left,top,1);
-  const cream='#f1d6a6', yellow='#e5b776', roof='#80717a', timber='#735037', leaf='#708d40';
-  // Hang und Ufer tragen alle Gebäude, auch oberhalb des Sees.
-  shape([[7,78],[15,66],[37,62],[56,66],[77,58],[91,43],[111,38],[130,42],[149,57],[156,76],[150,97],[114,103],[74,94],[37,86]],leaf);
-  shape([[0,79],[32,82],[53,85],[77,90],[100,97],[116,102],[111,109],[24,109],[8,103],[0,92]],'#3e8292');
-  for(const [x,y,w] of [[12,91,13],[29,99,15],[50,96,12],[70,104,14],[89,100,12]])r(x,y,w,1,'#82c4cf');
-  for(let x=6;x<115;x++){const y=79+Math.floor(Math.max(0,x-28)*0.27);r(x,y,1,3,'#c7af8d');r(x,y+3,1,2,'#907764');}
-  // Häuser auf einzelnen Hangterrassen.
+  const cream='#f1d6a6', yellow='#e5b776', roof='#80717a', timber='#735037';
+  // Durchgehender Hang: Terrassen liegen jeweils unter der gesamten Gebäudebreite.
+  const terraces=[[6,91],[18,82],[56,82],[56,91],[78,91],[78,101],[89,101],[89,94],[93,94],[93,55],[122,55],[122,69],[150,69],[156,80],[156,109],[148,120]];
+  const shoreY=x=>x<55?91:x<78?97:x<100?106:119;
+  shape([...terraces,[115,122],[100,119],[100,110],[78,110],[78,101],[55,101],[55,95],[6,95]],'#69863f');
+  shape([[0,94],[55,94],[55,100],[78,100],[78,109],[100,109],[100,122],[115,122],[110,128],[20,128],[8,122],[0,110]],'#3e8292');
+  for(const [x,y,w] of [[12,103,13],[29,114,15],[50,108,12],[70,121,14],[89,117,12]])r(x,y,w,1,'#82c4cf');
+  for(let x=6;x<115;x++){const y=shoreY(x);r(x,y,1,3,'#c7af8d');r(x,y+3,1,2,'#907764');}
+  // Ein Giebel besteht aus zwei Dachflächen; Traufe und Wand teilen dieselbe Breite.
   const house=(x,y,w,h,color,balcony=false)=>{
-    r(x-1,y+h,w+2,3,'#9b8b68');r(x,y,w,h,color);
-    for(let d=0;d<7;d++){const inset=6-d;r(x-2+inset,y-7+d,w+4-inset*2,1,roof);}
+    const ridge=x+Math.floor(w*0.36), peak=y-10;
+    r(x-1,y+h,w+2,3,'#9b8b68');
+    r(x,y,w,h,color);r(x+w-4,y,4,h,'#bd915f');
+    shape([[x-2,y],[ridge,peak],[x+w+2,y]],roof);
+    shape([[x-2,y],[ridge,peak],[ridge+1,peak+3],[x+2,y]],'#5b4641');
+    // Helle Giebelwand liegt vollständig innerhalb des Dachdreiecks.
+    shape([[x+2,y],[ridge,peak+4],[ridge+7,y]],color);
     r(x-2,y,w+4,2,timber);
-    for(const wx of [x+3,x+w-6]){r(wx,y+5,3,5,'#4e3424');if(h>18)r(wx,y+16,3,5,'#4e3424');}
-    if(balcony){r(x-1,y+13,w+2,5,timber);for(let dx=1;dx<w;dx+=4)r(x+dx,y+14,2,3,cream);}
+    for(const wx of [x+4,x+w-9])r(wx,y+5,3,5,'#4e3424');
+    if(h>=24)r(x+Math.floor(w/2)-1,y+h-7,3,7,'#4e3424');
+    if(balcony){r(x-1,y+13,w+2,5,timber);for(let dx=2;dx<w;dx+=4)r(x+dx,y+14,2,3,cream);}
   };
-  // Obere Kirche und alpine Häuser.
-  house(88,31,34,18,cream);r(101,20,10,11,cream);r(100,18,12,3,timber);r(103,14,6,4,roof);r(105,12,2,2,yellow);
-  house(123,44,22,17,timber,true);
-  house(94,57,24,28,yellow,true);
-  house(57,66,21,19,cream);house(73,73,20,17,yellow);
-  house(119,78,27,22,yellow,true);
-  // Schlanke evangelische Kirche am Ufer mit dunkler Spitze.
-  r(24,62,20,16,cream);r(22,60,24,3,timber);
-  for(let y=53;y<60;y++)r(24+59-y,y,Math.max(1,20-(59-y)),1,roof);
-  r(44,46,10,31,cream);r(44,46,3,31,'#d7c09c');
-  for(let y=4;y<47;y++){const half=1+Math.floor((y-4)*0.1);r(49-half,y,half*2,1,'#584950');r(49,y,half,1,'#806d73');}
-  for(const y of [51,61])r(48,y,3,5,'#4e3424');
-  for(const x of [28,35])r(x,67,3,5,'#4e3424');
-  r(6,110,146,Math.max(0,VH-top-110),'#709254');
+  // Von hinten nach vorne: jedes Haus sitzt auf einer eigenen Hangstufe.
+  house(92,35,29,20,cream);
+  r(103,23,9,12,cream);r(102,21,11,2,timber);
+  r(104,18,7,3,roof);r(106,15,3,3,yellow);r(106,28,2,4,'#4e3424');
+  house(126,51,23,18,timber,true);
+  // Kirche links am Ufer: Schiff schließt direkt an den Turm an.
+  r(21,68,24,17,cream);r(21,85,34,6,'#d7c09c');
+  shape([[18,68],[27,58],[44,58],[47,68]],roof);r(18,68,29,2,timber);
+  r(43,49,11,42,cream);r(43,49,3,42,'#d7c09c');
+  for(let y=4;y<49;y++){const half=1+Math.floor((y-4)*0.1);r(49-half,y,half*2,1,'#584950');r(49,y,half,1,'#806d73');}
+  for(const y of [55,67])r(48,y,3,5,'#4e3424');
+  for(const x of [26,34])r(x,74,3,5,'#4e3424');
+  house(59,73,19,18,cream);
+  house(80,84,20,20,yellow);
+  house(96,67,24,27,yellow,true);
+  house(122,87,25,30,yellow,true);
+  // Kleine Büsche verbinden die Sockel mit dem Hang, ohne Fenster zu verdecken.
+  for(const [x,y] of [[16,88],[55,88],[89,101],[116,100],[148,112]]){r(x,y,6,3,'#4f743a');r(x+2,y-2,3,2,'#6d9145');}
 }
 // Tirol: verschneiter Berghang, Bergstation und rote Gondel nach Bildvorlage.
 function drawTyrolCableway(ox, base){
