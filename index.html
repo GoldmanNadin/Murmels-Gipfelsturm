@@ -2454,6 +2454,7 @@ function poly(pts, col, ox, oy, s){
 }
 function isPeakStage(){ return level.def.lm.startsWith('peak:'); }
 function drawPeak(cx){
+  if (level.idx === 15) return; // Eigenes Bergmassiv in der Berchtesgaden-Szene.
   const big = level.def.climb, v = level.def.lm.split(':')[1], shape = PEAKS[v], th = level.theme;
   const s = big ? 1.25 : (v === 'zug' ? 0.6 : 0.64), oy = big ? 150 : 152, ox = (big ? 236 : 300) - Math.round(cx * (big ? 0.07 : 0.025));
   if (ox < -150 || ox > VW + 150) return;
@@ -2469,6 +2470,7 @@ function drawLandmark(cx){
     drawBregenzPavilion(pavilionX, 174);
     drawBregenzTower(pavilionX + 112, 175);
   }
+  if (level.idx === 15) drawBerchtesgaden(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 163);
   if (level.idx === 5) drawHallstatt(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 157);
   if (level.idx === 1) drawTyrolCableway(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 173);
   if (level.idx === 10) drawRegensburgCathedral(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 158);
@@ -2476,7 +2478,7 @@ function drawLandmark(cx){
   if (level.idx === 3) drawLindwurm(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 157);
   if (level.idx === 7) drawViennaPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 172);
   if (!isPeakStage()) drawLm(level.def.lm, Math.round(200 + (level.idx === 4 ? 0.28 : level.idx === 2 ? 0.16 : 0.55) * maxCam * 0.08 - cx * 0.08));
-  if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + (level.idx === 1 ? 0.65 : 0.2) * maxCam * 0.08 - cx * 0.08));
+  if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + (level.idx === 1 || level.idx === 15 ? 0.65 : 0.2) * maxCam * 0.08 - cx * 0.08));
 }
 function drawLm(spec, ox){
   const [kind, v] = spec.split(':');
@@ -2630,6 +2632,42 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Berchtesgaden nach Vorlage: Watzmannmassiv und Dorf auf einem gemeinsamen Hang.
+function drawBerchtesgaden(ox, base){
+  const left=Math.round(ox)-87, top=Math.round(base)-116;
+  if(left>VW+10||left+174<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  const rock='#8199a4', shade='#657e8a', snow='#e1e6d9', cream='#e5d2a4', roof='#77604b', win='#708381';
+  shape([[0,99],[6,82],[16,71],[25,52],[32,50],[39,60],[49,45],[57,38],[65,18],[76,2],[80,2],[90,18],[96,32],[107,19],[113,15],[122,26],[132,31],[137,49],[143,57],[152,56],[160,71],[174,100],[168,110],[9,110]],rock);
+  shape([[1,99],[29,68],[35,69],[44,85],[61,64],[77,39],[81,22],[96,42],[99,53],[115,32],[137,56],[143,76],[154,66],[165,90],[173,101],[164,110],[7,110]],shade);
+  shape([[61,36],[68,21],[76,5],[79,5],[81,17],[84,20],[76,21],[70,28],[66,29]],snow);
+  shape([[96,40],[108,23],[113,18],[117,26],[117,30],[123,32],[116,33],[112,29],[106,33],[103,37]],snow);
+  shape([[18,65],[24,54],[28,54],[33,61],[30,61],[27,58],[25,63]],snow);
+  shape([[46,58],[59,49],[70,46],[76,39],[81,39],[80,43],[64,52],[55,55]],snow);
+  shape([[126,58],[136,49],[141,49],[141,53],[133,56],[129,62]],snow);
+  // Zusammenhängende Wiese trägt alle Häuser über ihre volle Grundfläche.
+  shape([[5,111],[12,102],[20,102],[27,95],[44,95],[51,100],[63,98],[77,99],[87,97],[110,100],[126,98],[145,100],[156,95],[165,104],[170,116],[6,116]],'#7c9251');
+  r(6,116,164,Math.max(0,VH-base),'#7c9251');
+  // Kirche im Hintergrund: Turmfüße schließen an das Kirchenschiff an.
+  r(62,87,46,19,cream);r(60,85,50,3,roof);
+  for(const [x,y] of [[70,67],[88,70]]){
+    r(x,y,10,35,cream);r(x,y,2,35,'#c6b68f');
+    shape([[x-3,y],[x-3,y-3],[x+5,y-12],[x+13,y-3],[x+13,y]],roof);
+    r(x+4,y-15,2,4,roof);r(x+3,y-16,4,2,roof);
+    for(const dy of [5,14])r(x+4,y+dy,3,5,win);
+  }
+  const house=(x,y,w,h)=>{
+    r(x,y,w,h,cream);r(x+w-4,y,4,h,'#c9b991');
+    shape([[x-3,y],[x+w/2,y-13],[x+w+3,y]],roof);
+    shape([[x+2,y],[x+w/2,y-9],[x+w-2,y]],cream);
+    for(const wx of [x+5,x+w-9]){r(wx,y+4,4,4,win);r(wx,y+15,4,5,win);}
+    r(x-1,y+10,w+2,5,'#8a6e49');
+    for(let dx=2;dx<w;dx+=5)r(x+dx,y+11,2,2,cream);
+    r(x,y+h,w,2,'#b3a377');
+  };
+  house(23,94,29,20);house(120,94,29,20);house(67,100,34,16);
 }
 // Münchner Frauenkirche nach Vorlage: Backsteintürme mit grünen Welschen Hauben.
 function drawMunichFrauenkirche(ox, base){
@@ -3425,6 +3463,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 15){
+      const villageX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= villageX - 87 && sx - 20 <= villageX + 87) continue;
+    }
     if (level.idx === 13){
       const churchX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= churchX - 56 && sx - 20 <= churchX + 56) continue;
