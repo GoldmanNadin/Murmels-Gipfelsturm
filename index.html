@@ -4174,18 +4174,56 @@ function introSign(){
     txt(line, canvas.width / 2, y + h + 10 * s, 8 * s, G.level > 0 && sp && cur && cur > sp ? '#ffb4a8' : '#ffe58a', 'center', 700);
   }
 }
+const DB_JOKES = {
+  de:[
+    'Der Zug kommt gleich. Welches Jahr, steht noch nicht fest.',
+    'Du erreichst die Zugspitze. Dein Zug noch nicht.',
+    'Pünktlich ist hier nur die Verspätungsanzeige.',
+    'Nur fünf Minuten Verspätung. Neuer Streckenrekord!',
+    'Nicht rennen. Der Anschluss ist sowieso schon weg.',
+    'Nächster Halt: Geduldsprobe.',
+    'Du sammelst Münzen. Die Bahn sammelt Verspätung.',
+    'Der Fahrplan ist eine unverbindliche Reiseidee.',
+    'Endgegner besiegt. Jetzt fehlt nur der Anschlusszug.',
+    'Die Brezel ist frisch. Die Ankunftszeit von gestern.'
+  ],
+  en:[
+    'The train is coming soon. The year is still a mystery.',
+    'You reached the summit. Your train has not.',
+    'Only the delay announcement is on time.',
+    'Only five minutes late. A new track record!',
+    'No need to run. Your connection has already left.',
+    'Next stop: a test of patience.',
+    'You collect coins. The railway collects delays.',
+    'The timetable is just a travel suggestion.',
+    'Boss defeated. Now catch that connecting train.',
+    'Fresh pretzel. Yesterday’s arrival time.'
+  ]
+};
+function railwayJoke(){
+  if (G.country !== 'de' || G.lvlFrames < 600 || (G.lvlFrames - 600) % 1800 >= 300) return null;
+  const jokes = DB_JOKES[G.lang] || DB_JOKES.de;
+  return jokes[(level.idx - 9 + Math.floor((G.lvlFrames - 600) / 1800)) % jokes.length];
+}
 function drawHint(s){
-  if (G.state !== 'play' || !level.hints.length) return;
+  if (G.state !== 'play') return;
   let h = null, a = 1;
   for (const it of level.hints){
     if (it.vy){ if (P.y + P.h <= it.y + 20 && P.y + P.h > it.y - 220){ h = it; a = Math.max(0, Math.min(1, (P.y + P.h - (it.y - 220)) / 40)); } }
     else if (P.x + 8 >= it.x && P.x < it.x + 300){ h = it; a = Math.max(0, Math.min(1, (P.x + 8 - it.x) / 24 + 0.4, (it.x + 300 - P.x) / 40)); }
   }
-  if (!h) return;
-  const raw = tx().hint[h.key], text = typeof raw === 'function' ? raw() : raw;
+  const raw = h ? tx().hint[h.key] : railwayJoke();
+  const text = typeof raw === 'function' ? raw() : raw;
+  if (!text) return;
   ctx.globalAlpha = a;
-  const fs = 7 * s;
+  let fs = 7 * s;
   ctx.font = `600 ${Math.round(fs)}px ${FONT}`;
+  // Auch längere Sprüche bleiben innerhalb des gelben Hinweisschilds.
+  const available = canvas.width - 30 * s;
+  if (ctx.measureText(text).width > available){
+    fs *= available / ctx.measureText(text).width;
+    ctx.font = `600 ${Math.round(fs)}px ${FONT}`;
+  }
   const tw = ctx.measureText(text).width, bw = Math.min(canvas.width - 8 * s, tw + 22 * s), bh = 14 * s, bx = (canvas.width - bw) / 2, by = canvas.height - bh - 7 * s;
   const tr = TRAIL[G.country];
   ctx.fillStyle = '#2b2516'; rrect(bx - s, by - s, bw + 2 * s, bh + 2 * s, 3 * s); ctx.fill();
