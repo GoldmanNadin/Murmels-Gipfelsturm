@@ -2514,6 +2514,7 @@ function drawLm(spec, ox){
       bc.strokeStyle = '#6b4a3a'; bc.lineWidth = 2; bc.beginPath(); bc.moveTo(ox + wx - 14, oy); bc.lineTo(ox + wx, oy + wy); bc.lineTo(ox + wx + 14, oy); bc.stroke();
       break; }
     case 'twin': {
+      if (v === 'passau'){ drawPassauCathedral(ox, oy - 8); break; }
       const P = { passau:['#d8cdb8', '#5f8f7a', 'onion'], onion:['#b5754f', '#3f8f78', 'onion'], stgallen:['#e6dcc4', '#6b7d6a', 'dome'], zuerich:['#b8b2a6', '#8a9a96', 'octa'], basel:['#b5503f', '#8a3a2e', 'spire'] }[v];
       const [body, cap, shape] = P;
       rc(-30, -34, 60, 34, body); tri(-30, -34, 30, -34, 0, -50, v === 'basel' ? '#7a2f26' : '#6b4a3a');
@@ -2625,6 +2626,41 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Passauer Dom nach Vorlage: symmetrische Türme und geschlossene Barockfassade.
+function drawPassauCathedral(ox, base){
+  const left=Math.round(ox)-48, top=base-120;
+  if(left>VW+10||left+96<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const wall='#e9e5d6', trim='#aeb8ac', white='#f7f0dc', green='#3f6b58', hi='#78a18b', win='#62777a', gold='#bba052';
+  const cross=(x,y)=>{r(x,y,1,7,gold);r(x-2,y+2,5,1,gold);};
+  // Gemeinsamer Baukörper verbindet beide Türme bis zum Sockel.
+  r(4,70,88,50,trim);r(7,72,82,48,wall);
+  // Kleine hintere Kuppel bleibt als Teil des Kirchenschiffs sichtbar.
+  r(28,66,21,17,wall);r(30,61,17,6,green);r(32,57,13,4,hi);r(36,54,5,3,green);cross(38,48);
+  for(const x of [3,70]){
+    r(x,31,23,89,trim);r(x+3,33,17,87,wall);
+    // Stufige Zwiebeldächer ruhen direkt auf dem Turmgesims.
+    cross(x+11,0);r(x+9,7,5,4,green);r(x+6,11,11,3,green);r(x+3,14,17,3,hi);
+    r(x+1,17,21,8,green);r(x+3,17,7,6,hi);r(x+11,17,8,5,hi);
+    r(x+4,25,15,4,green);r(x+6,29,11,2,white);
+    for(const y of [31,49,77,101]){r(x-1,y,25,2,trim);r(x+1,y+2,21,1,white);}
+    for(const y of [38,67,86,109]){r(x+9,y,5,y===109?7:9,win);r(x+10,y-2,3,2,win);}
+    for(const dx of [2,19])r(x+dx,35,2,84,white);
+    r(x+7,56,9,7,gold);r(x+8,55,7,9,gold);r(x+11,56,1,4,'#7c6b36');r(x+11,59,3,1,'#7c6b36');
+  }
+  // Mittelgiebel mit Kreuz und drei goldenen Schmuckfeldern.
+  for(let y=59;y<73;y++){const half=2+Math.floor((y-59)*1.05);r(48-half,y,half*2+1,1,trim);if(half>3)r(50-half,y,half*2-3,1,white);}
+  r(47,51,2,9,trim);r(44,54,8,2,white);
+  for(const x of [42,47,52])r(x,67,3,2,gold);
+  r(33,73,30,47,wall);r(33,73,30,2,white);
+  for(const x of [36,46,56])r(x,76,4,5,win);
+  for(const y of [83,101]){r(27,y,43,2,trim);r(28,y+2,41,1,white);}
+  for(const x of [34,41,55,62])r(x,87,2,14,white);
+  r(44,91,9,9,win);r(45,89,7,2,win);r(47,87,3,2,trim);
+  r(44,111,9,9,'#455b58');r(46,109,5,2,'#455b58');
+  for(const x of [30,62]){r(x,107,3,5,win);r(x,113,3,1,trim);}
+  r(2,120,93,3,trim);r(2,123,93,Math.max(0,VH-base-3),'#9d9f8c');
 }
 // Festung Hohensalzburg: ineinandergreifende Mauerringe auf einem Felssockel.
 function drawSalzburgFortress(ox, base){
@@ -3211,6 +3247,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 9){
+      const cathedralX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= cathedralX - 48 && sx - 20 <= cathedralX + 48) continue;
+    }
     if (level.idx === 2){
       const fortressX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= fortressX - 91 && sx - 20 <= fortressX + 91) continue;
