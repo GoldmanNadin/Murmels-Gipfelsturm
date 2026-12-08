@@ -2471,6 +2471,7 @@ function drawLandmark(cx){
   }
   if (level.idx === 5) drawHallstatt(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 157);
   if (level.idx === 1) drawTyrolCableway(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 173);
+  if (level.idx === 10) drawRegensburgCathedral(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 158);
   if (level.idx === 8) drawBurgenlandPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 163);
   if (level.idx === 3) drawLindwurm(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 157);
   if (level.idx === 7) drawViennaPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 172);
@@ -2626,6 +2627,49 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Regensburger Dom nach Vorlage: gotische Steintürme und rotes Langhausdach.
+function drawRegensburgCathedral(ox, base){
+  const left=Math.round(ox)-65, top=Math.round(base)-122;
+  if(left>VW+10||left+130<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  const wall='#c7b99b', light='#e1cfaa', shade='#9e947d', win='#57696a', roof='#a17560';
+  const arch=(x,y,w,h)=>{
+    r(x,y+3,w,h-3,win);r(x+1,y+1,w-2,2,win);r(x+Math.floor(w/2),y,1,1,win);
+    r(x+Math.floor(w/2),y+5,1,h-5,shade);
+  };
+  // Zusammenhängendes Schiff und abgestufte Dachflächen.
+  r(18,70,109,52,wall);r(120,74,7,48,shade);
+  shape([[30,70],[48,46],[70,55],[108,43],[126,65],[128,73],[62,73]],roof);
+  shape([[30,70],[48,46],[70,55],[65,61],[62,73]],'#8b6756');
+  r(66,47,5,21,'#527964');
+  for(let y=31;y<47;y++){const half=1+Math.floor((y-31)*0.12);r(68-half,y,half*2+1,1,'#527964');}
+  // Hinterer zweiter Turm ist etwas kleiner und perspektivisch zurückgesetzt.
+  r(29,55,18,67,shade);r(31,56,13,66,wall);
+  for(let y=21;y<57;y++){const half=1+Math.floor((y-21)*0.2);r(38-half,y,half*2+1,1,wall);r(38-half,y,2,1,light);}
+  r(38,17,1,5,shade);r(36,19,5,1,shade);
+  arch(35,42,5,11);arch(34,59,6,14);
+  // Hoher Westturm mit schmalen Spitzbogenöffnungen und Steingesimsen.
+  r(4,51,25,71,shade);r(7,53,18,69,wall);
+  for(let y=8;y<54;y++){const half=1+Math.floor((y-8)*0.23);r(16-half,y,half*2+1,1,wall);r(16-half,y,2,1,light);}
+  r(16,0,1,9,shade);r(13,3,7,2,shade);
+  for(const [x,y,w,h] of [[14,22,4,10],[12,36,7,13],[15,58,6,15],[13,83,7,15]])arch(x,y,w,h);
+  for(const y of [53,77,101]){r(3,y,27,2,shade);r(5,y+2,23,1,light);}
+  for(const x of [5,23])r(x,58,2,64,light);
+  // Giebel, Strebepfeiler und Maßwerk entlang des Kirchenschiffs.
+  for(const [x,y,w,h] of [[40,78,11,21],[59,80,8,19],[76,80,8,19],[94,76,11,21],[113,72,9,24]]){
+    shape([[x-3,y],[x+w/2,y-9],[x+w+3,y]],light);
+    arch(x,y,w,h);r(x-2,y+h,w+4,2,shade);
+    if(x>40)arch(x+1,y+h+6,w-2,Math.max(7,120-y-h-6));
+  }
+  for(const [x,y] of [[29,72],[53,69],[71,70],[88,67],[108,61],[125,68]]){
+    r(x,y,3,122-y,light);r(x-1,y+20,5,2,shade);r(x-1,y+40,5,2,shade);r(x,y-8,2,8,light);
+  }
+  shape([[29,75],[41,55],[54,74]],light);shape([[33,73],[41,59],[50,73]],shade);arch(39,64,5,10);
+  // Eingang im Westbau und durchgehende Gründung.
+  r(30,108,15,14,shade);shape([[28,109],[37,99],[47,109]],light);r(34,112,7,10,win);
+  r(3,122,126,3,shade);r(3,125,126,Math.max(0,VH-base-3),'#a29e88');
 }
 // Passauer Dom nach Vorlage: symmetrische Türme und geschlossene Barockfassade.
 function drawPassauCathedral(ox, base){
@@ -3247,6 +3291,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 10){
+      const cathedralX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= cathedralX - 65 && sx - 20 <= cathedralX + 65) continue;
+    }
     if (level.idx === 9){
       const cathedralX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= cathedralX - 48 && sx - 20 <= cathedralX + 48) continue;
