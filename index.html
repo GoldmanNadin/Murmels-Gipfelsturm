@@ -2470,7 +2470,7 @@ function drawLandmark(cx){
     drawBregenzTower(pavilionX + 112, 175);
   }
   if (level.idx === 7) drawViennaPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 172);
-  if (!isPeakStage()) drawLm(level.def.lm, Math.round(200 + 0.55 * maxCam * 0.08 - cx * 0.08));
+  if (!isPeakStage()) drawLm(level.def.lm, Math.round(200 + (level.idx === 4 ? 0.28 : 0.55) * maxCam * 0.08 - cx * 0.08));
   if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + 0.2 * maxCam * 0.08 - cx * 0.08));
 }
 function drawLm(spec, ox){
@@ -2571,6 +2571,7 @@ function drawLm(spec, ox){
       rc(30, -34, 5, 24, '#c9c1b0'); rc(28, -38, 9, 4, '#b8b2a6');
       break;
     case 'clock': {
+      if (v === 'graz'){ drawGrazClockTower(ox, oy - 28); break; }
       const bern = v === 'bern';
       if (!bern){ bc.fillStyle = '#8fae6a'; bc.beginPath(); bc.moveTo(ox - 60, oy + 10); bc.lineTo(ox - 30, oy - 30); bc.lineTo(ox + 30, oy - 30); bc.lineTo(ox + 60, oy + 10); bc.closePath(); bc.fill(); }
       const y0 = bern ? 0 : -30;
@@ -2617,6 +2618,40 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Grazer Uhrturm nach Bildvorlage: zwei Zifferblätter und umlaufender Holzgang.
+function drawGrazClockTower(ox, base){
+  const left=Math.round(ox)-30, top=Math.round(base)-108;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const wall='#ded3b6', shade='#b4ac96', slate='#505b66', wood='#6c5545', gold='#b7a05b';
+  r(10,73,40,35,shade);r(23,73,27,35,wall);
+  // Steiles Walmdach und zwei vergoldete Spitzen.
+  r(33,0,2,12,gold);r(31,4,6,2,gold);r(26,7,1,9,gold);r(24,10,5,1,gold);
+  for(let y=13;y<49;y++){
+    const half=3+Math.floor((y-13)*0.48);
+    r(32-half,y,half*2,1,slate);r(32,y,half,1,'#69727b');
+  }
+  r(9,49,44,2,slate);r(12,51,38,10,wall);
+  for(const x of [15,23,34,44])r(x,52,3,7,'#719180');
+  // Vorkragender hölzerner Wehrgang mit kleinen Seitendächern.
+  r(4,61,52,13,wood);r(6,63,48,9,'#806856');
+  for(let x=8;x<54;x+=5)r(x,64,2,8,'#59493e');
+  for(const x of [1,48]){r(x,61,11,12,wood);r(x+3,64,2,4,shade);r(x-1,59,13,3,slate);r(x+2,57,7,2,slate);}
+  r(10,59,40,4,slate);r(7,74,46,2,'#645447');
+  // Stufige Zifferblätter statt geglätteter Kreise.
+  const clock=(cx,cy,rx,ry)=>{
+    for(let dy=-ry;dy<=ry;dy++){
+      const hw=Math.floor(rx*Math.sqrt(Math.max(0,1-dy*dy/(ry*ry))));
+      r(cx-hw,cy+dy,hw*2+1,1,'#7c8079');
+      if(Math.abs(dy)<ry-1)r(cx-Math.max(0,hw-2),cy+dy,Math.max(1,hw*2-3),1,'#f1e7ca');
+    }
+    for(const [dx,dy] of [[0,-ry+2],[0,ry-2],[-rx+2,0],[rx-2,0]])r(cx+dx,cy+dy,1,2,'#7c8079');
+    for(let d=0;d<6;d++)r(cx+Math.round(d*0.7),cy+Math.round(d*0.7),2,2,gold);
+    for(let d=0;d<4;d++)r(cx-Math.round(d*0.4),cy-d,2,2,gold);
+  };
+  clock(17,91,6,10);clock(37,91,10,10);
+  r(29,77,3,3,'#7c8079');r(8,108,44,3,shade);
+  r(8,111,44,Math.max(0,VH-base-3),'#96927f');
 }
 // Wiener Schloss nach der Vorlage: symmetrische Fassade und kupfergrüne Dächer.
 function drawViennaPalace(ox, base){
@@ -2937,6 +2972,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 4){
+      const towerX = Math.round(200 + 0.28 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= towerX - 30 && sx - 20 <= towerX + 30) continue;
+    }
     if (level.idx === 7){
       // Freie Sicht auf die ganze Schlossfassade, auch bei unterschiedlicher Parallaxe.
       const palaceX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
