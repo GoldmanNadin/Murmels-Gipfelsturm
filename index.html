@@ -2615,6 +2615,7 @@ function drawLm(spec, ox){
       rc(38, -96, 12, 6, '#8a929c'); rc(42, -90, 3, 90, '#6b737e'); rc(28, -50, 3, 50, '#6b737e');
       break; }
     case 'abbey': {
+      if (v === 'melk'){ drawMelkAbbey(ox, oy - 8); break; }
       if (v === 'ein'){ drawEinsiedeln(ox, oy); break; }
       const P = { melk:['#e8c96a', '#3f8f78', '#e8c96a'], ein:['#f2efe6', '#4a4540', '#f2efe6'], wue:['#e6d9b8', '#4f7f6a', '#e6d9b8'] }[v];
       rc(-56, -34, 112, 34, P[0]); rc(-56, -36, 112, 3, P[1]);
@@ -2623,6 +2624,52 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Stift Melk nach Vorlage: ockerfarbener Barockbau mit Kupferkuppeln auf Fels.
+function drawMelkAbbey(ox, base){
+  const left=Math.round(ox)-91, top=base-112;
+  if(left>VW+10||left+182<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  const wall='#e0b26f', trim='#b58c53', light='#f4d293', green='#47695c', hi='#729080', roof='#ac7051', win='#6b7770';
+  // Durchgehender Felssockel verbindet sämtliche Gebäudeflügel mit dem Hang.
+  shape([[0,112],[8,105],[19,105],[23,100],[54,102],[65,98],[85,100],[94,105],[130,103],[148,108],[177,108],[182,112]],'#778044');
+  r(0,112,182,Math.max(0,VH-base),'#81865c');
+  for(const [x,y,w] of [[15,106,14],[45,104,17],[91,108,16],[139,109,15]])r(x,y,w,4,'#95917a');
+  // Hintere große Kuppel mit Laterne.
+  r(97,42,33,38,wall);
+  for(let y=27;y<44;y++){const half=3+Math.floor((y-27)*0.85);r(112-half,y,half*2,1,y%5===0?green:hi);}
+  r(108,20,9,10,light);r(110,22,2,6,win);r(114,22,2,6,win);
+  r(107,18,11,3,green);r(110,15,5,3,hi);r(112,10,1,6,'#b49a47');r(110,12,5,1,'#b49a47');
+  for(const x of [100,108,116,124])r(x,46,3,8,win);
+  r(96,57,36,3,green);r(93,60,42,3,hi);
+  // Lange seitliche Klostertrakte in leichter Seitenansicht.
+  shape([[106,69],[124,65],[174,84],[174,108],[106,103]],wall);
+  shape([[99,69],[117,55],[126,55],[181,85],[176,88]],roof);
+  for(let x=118;x<175;x+=7){const y=77+Math.floor((x-118)*0.22);r(x,y,2,5,win);r(x,y+11,2,5,win);}
+  r(8,78,104,24,wall);r(7,76,108,3,trim);
+  // Zwei Zwiebeltürme und ihre goldenen Kreuze.
+  for(const x of [42,71]){
+    r(x,31,20,68,trim);r(x+3,33,14,65,wall);
+    for(const y of [41,58,77,93]){r(x-1,y,22,2,light);r(x+1,y+2,18,1,trim);}
+    for(const y of [46,65,83]){r(x+7,y,5,10,light);r(x+8,y+1,3,9,win);}
+    r(x+4,29,12,4,light);r(x+7,27,6,3,wall);r(x+9,29,2,2,win);
+    r(x+8,23,4,5,green);r(x+5,20,10,4,green);r(x+3,17,14,4,green);r(x+5,14,10,3,hi);r(x+8,11,4,3,hi);
+    r(x+7,8,6,3,green);r(x+9,5,2,3,green);
+    r(x+9,0,1,6,'#b49a47');r(x+7,2,5,1,'#b49a47');
+  }
+  // Mittelportal und kleine barocke Frontgiebel.
+  r(61,62,11,38,wall);r(64,68,5,8,win);r(64,86,4,14,win);
+  for(let d=0;d<6;d++)r(60+d,61-d,14-d*2,1,light);
+  const front=(x,y,w)=>{
+    r(x,y,w,102-y,wall);r(x,y,w,2,light);
+    for(let d=0;d<6;d++)r(x-2+d,y-1-d,w+4-d*2,1,roof);
+    r(x+2,y+5,w-4,2,light);
+    for(let wx=x+4;wx<x+w-3;wx+=5)r(wx,y+9,3,9,win);
+    for(const yy of [y+20,y+26])r(x,yy,w,2,light);
+  };
+  front(9,77,26);front(82,73,28);
+  r(20,93,26,9,light);r(29,94,8,8,win);r(31,92,4,2,win);
 }
 // Hallstatt nach Vorlage: Kirche, Hanghäuser und gestuftes Seeufer.
 function drawHallstatt(ox, base){
@@ -3111,6 +3158,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 6){
+      const abbeyX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= abbeyX - 91 && sx - 20 <= abbeyX + 91) continue;
+    }
     if (level.idx === 5){
       const villageX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= villageX - 80 && sx - 20 <= villageX + 80) continue;
