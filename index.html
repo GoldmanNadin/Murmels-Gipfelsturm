@@ -2464,6 +2464,7 @@ function drawPeak(cx){
 // Wahrzeichen im Mittelgrund (Kirchen, Burgen, Brücken, Riesenrad, Jet d’Eau …)
 function drawLandmark(cx){
   const maxCam = Math.max(1, LW * T - VW);
+  if (level.idx === 0) drawBregenzPavilion(Math.round(200 + 0.55 * maxCam * 0.08 - cx * 0.08), 174);
   if (!isPeakStage()) drawLm(level.def.lm, Math.round(200 + 0.55 * maxCam * 0.08 - cx * 0.08));
   if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + 0.2 * maxCam * 0.08 - cx * 0.08));
 }
@@ -2611,6 +2612,52 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Bregenzer See-Pavillon: weißes Holztragwerk, Ziegeldach und Steg nach Bildvorlage.
+function drawBregenzPavilion(ox, base){
+  const left = Math.round(ox) - 40, top = Math.round(base) - 98;
+  if (left > VW + 20 || left + 80 < -20) return;
+  const r = (x, y, w, h, c) => R(bc, c, left + x, top + y, w, h);
+  const dark = '#453024', wood = '#ae7651', roof = '#955c3c';
+  const white = '#f6f0e2', shadow = '#a4a8ae';
+  // Dachspitze und stufige, gedeckte Dachflächen.
+  r(39, 0, 2, 11, dark); r(36, 5, 8, 2, dark); r(39, 2, 1, 7, white);
+  for (let y = 12; y <= 32; y++){
+    const half = Math.floor((y - 11) * 1.8);
+    r(40 - half, y, half * 2 + 1, 1, y % 4 === 0 ? dark : roof);
+    for (let x = 40 - half + (y % 8 < 4 ? 1 : 5); x < 40 + half; x += 9) r(x, y, 1, 1, '#ba8257');
+    const rib = Math.floor((y - 11) * 0.95);
+    r(40 - rib, y, 1, 1, dark); r(40 + rib, y, 1, 1, dark);
+  }
+  r(2, 33, 76, 3, dark); r(7, 36, 66, 2, shadow);
+  // Hintere Sitzbank und Holzpodest bleiben durch die offenen Bögen sichtbar.
+  r(22, 65, 36, 2, white); r(24, 67, 32, 7, shadow); r(26, 68, 28, 5, white);
+  r(14, 74, 52, 4, dark); r(16, 74, 48, 2, wood);
+  for (const x of [10, 23, 55, 68]){
+    r(x - 1, 38, 5, 38, dark); r(x, 38, 3, 37, shadow); r(x, 38, 2, 36, white);
+    r(x - 2, 42, 7, 2, white);
+  }
+  r(10, 43, 61, 3, dark); r(10, 43, 61, 2, white);
+  for (let d = 0; d < 9; d++) for (const x of [11, 24, 55]){
+    r(x + d, 54 - d, 3, 2, shadow); r(x + d, 53 - d, 3, 2, white);
+    r(x + 10 - d, 54 - d, 2, 2, white);
+  }
+  // Der Steg verbreitert sich zum Ufer, mit Brettern und beidseitigen Geländern.
+  for (let y = 77; y < 97; y++){
+    const half = 17 + Math.floor((y - 77) * 0.9);
+    r(40 - half, y, half * 2, 1, y % 4 === 0 ? dark : wood);
+    if (y % 4 === 1) r(42 - half, y, half * 2 - 4, 1, '#c38c61');
+  }
+  for (const y of [78, 86, 95]){
+    const dx = 19 + Math.floor((y - 77) * 0.9);
+    for (const x of [40 - dx, 40 + dx]){ r(x - 1, y - 11, 4, 15, dark); r(x, y - 11, 2, 14, white); }
+  }
+  for (let y = 75; y < 96; y++){
+    const dx = 18 + Math.floor((y - 75) * 0.9);
+    for (const x of [40 - dx, 40 + dx]){ r(x - 1, y - 10, 4, 2, shadow); r(x - 1, y - 11, 4, 1, white); r(x, y - 4, 2, 1, white); }
+  }
+  r(4, 97, 72, 2, dark); r(5, 97, 70, 1, wood);
+  for (const x of [8, 68]) r(x, 99, 4, VH - base, dark);
 }
 // Einsiedeln: der freigegebene Entwurf als scharfes Canvas-Pixelsprite.
 function drawEinsiedeln(ox, base){
