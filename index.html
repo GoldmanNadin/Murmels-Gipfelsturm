@@ -2515,6 +2515,7 @@ function drawLm(spec, ox){
       bc.strokeStyle = '#6b4a3a'; bc.lineWidth = 2; bc.beginPath(); bc.moveTo(ox + wx - 14, oy); bc.lineTo(ox + wx, oy + wy); bc.lineTo(ox + wx + 14, oy); bc.stroke();
       break; }
     case 'twin': {
+      if (v === 'onion'){ drawMunichFrauenkirche(ox, oy - 8); break; }
       if (v === 'passau'){ drawPassauCathedral(ox, oy - 8); break; }
       const P = { passau:['#d8cdb8', '#5f8f7a', 'onion'], onion:['#b5754f', '#3f8f78', 'onion'], stgallen:['#e6dcc4', '#6b7d6a', 'dome'], zuerich:['#b8b2a6', '#8a9a96', 'octa'], basel:['#b5503f', '#8a3a2e', 'spire'] }[v];
       const [body, cap, shape] = P;
@@ -2629,6 +2630,48 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Münchner Frauenkirche nach Vorlage: Backsteintürme mit grünen Welschen Hauben.
+function drawMunichFrauenkirche(ox, base){
+  const left=Math.round(ox)-56, top=Math.round(base)-116;
+  if(left>VW+10||left+112<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  const brick='#b7846c', shadow='#956e5d', trim='#cea18a', green='#4f705e', hi='#7f9b83', win='#657a73';
+  // Seitenschiff und Türme bilden einen gemeinsamen geschlossenen Baukörper.
+  r(17,63,45,53,brick);
+  shape([[59,80],[108,90],[108,116],[59,116]],brick);
+  r(101,90,7,26,shadow);
+  shape([[47,62],[67,61],[77,65],[109,87],[108,91],[59,80]],'#916c58');
+  shape([[55,64],[68,64],[78,70],[106,86],[91,85],[61,77]],'#a77c63');
+  r(60,85,48,2,trim);
+  for(const x of [68,83,98]){
+    r(x,92,5,20,win);r(x+1,90,3,2,win);r(x+2,89,1,1,win);
+    r(x-3,87,2,29,trim);r(x+7,89,2,27,shadow);
+  }
+  for(const x of [10,43]){
+    r(x,24,26,92,shadow);r(x+3,25,19,91,brick);r(x+3,26,3,89,trim);
+    // Breite, abgerundete Kupferhaube mit stufiger Silhouette.
+    r(x+9,0,9,3,green);r(x+5,3,17,3,hi);r(x+2,6,23,3,hi);
+    r(x,9,27,10,green);r(x+2,9,9,7,hi);r(x+10,7,10,6,hi);
+    r(x+2,19,23,4,green);r(x+3,23,21,2,shadow);
+    for(const y of [28,45,63,78,97])r(x+1,y,25,2,trim);
+    for(const dx of [6,12,18])r(x+dx,25,2,2,shadow);
+    for(const dx of [8,15]){r(x+dx,34,4,9,win);r(x+dx+1,33,2,1,win);}
+    for(const y of [68,84])r(x+11,y,3,7,win);
+    // Helle Zifferblätter mit dunklen Uhrzeigern.
+    r(x+9,51,9,7,'#e7d8ac');r(x+10,50,7,9,'#e7d8ac');
+    r(x+13,51,1,4,win);r(x+13,54,3,1,win);
+  }
+  // Kleine Giebelhäuser am Fuß sind Teil der Bildvorlage.
+  const gable=(x,y,w,h,color)=>{
+    r(x,y,w,h,color);shape([[x-2,y],[x+w/2,y-12],[x+w+2,y]],shadow);
+    shape([[x+2,y],[x+w/2,y-8],[x+w-2,y]],color);
+    r(x+w/2-1,y-4,3,3,win);
+    for(const wx of [x+4,x+w/2-1,x+w-7]){r(wx,y+4,3,5,win);r(wx,y+13,3,Math.max(1,h-13),win);}
+  };
+  gable(3,99,29,17,'#e9dfbc');gable(34,101,21,15,'#dec18b');
+  r(1,116,110,3,'#a6a28b');r(1,119,110,Math.max(0,VH-base-3),'#a6a28b');
 }
 // Festung Marienberg nach Vorlage, über zusammenhängenden Weinbergterrassen.
 function drawWuerzburgFortress(ox, base){
@@ -3382,6 +3425,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 13){
+      const churchX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= churchX - 56 && sx - 20 <= churchX + 56) continue;
+    }
     if (level.idx === 12){
       const fortressX = Math.round(200 + 0.55 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= fortressX - 86 && sx - 20 <= fortressX + 86) continue;
