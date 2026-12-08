@@ -2615,9 +2615,16 @@ function drawLm(spec, ox){
 }
 // Bregenzer See-Pavillon: weißes Holztragwerk, Ziegeldach und Steg nach Bildvorlage.
 function drawBregenzPavilion(ox, base){
-  const left = Math.round(ox) - 40, top = Math.round(base) - 98;
-  if (left > VW + 20 || left + 80 < -20) return;
-  const r = (x, y, w, h, c) => R(bc, c, left + x, top + y, w, h);
+  const scale = 0.8;
+  const left = Math.round(ox - 40 * scale), top = Math.round(base - 98 * scale);
+  if (left > VW + 20 || left + 80 * scale < -20) return;
+  // Auf ganze Spielpixel runden, damit die kleinere Version scharfe Kanten behält.
+  const r = (x, y, w, h, c) => {
+    const px = Math.round(x * scale), py = Math.round(y * scale);
+    R(bc, c, left + px, top + py,
+      Math.max(1, Math.round((x + w) * scale) - px),
+      Math.max(1, Math.round((y + h) * scale) - py));
+  };
   const dark = '#453024', wood = '#ae7651', roof = '#955c3c';
   const white = '#f6f0e2', shadow = '#a4a8ae';
   // Dachspitze und stufige, gedeckte Dachflächen.
@@ -2657,7 +2664,7 @@ function drawBregenzPavilion(ox, base){
     for (const x of [40 - dx, 40 + dx]){ r(x - 1, y - 10, 4, 2, shadow); r(x - 1, y - 11, 4, 1, white); r(x, y - 4, 2, 1, white); }
   }
   r(4, 97, 72, 2, dark); r(5, 97, 70, 1, wood);
-  for (const x of [8, 68]) r(x, 99, 4, VH - base, dark);
+  for (const x of [8, 68]) r(x, 99, 4, (VH - base) / scale, dark);
 }
 // Einsiedeln: der freigegebene Entwurf als scharfes Canvas-Pixelsprite.
 function drawEinsiedeln(ox, base){
