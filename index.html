@@ -2469,11 +2469,12 @@ function drawLandmark(cx){
     drawBregenzPavilion(pavilionX, 174);
     drawBregenzTower(pavilionX + 112, 175);
   }
+  if (level.idx === 1) drawTyrolCableway(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 173);
   if (level.idx === 8) drawBurgenlandPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 163);
   if (level.idx === 3) drawLindwurm(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 157);
   if (level.idx === 7) drawViennaPalace(Math.round(200 + 0.16 * maxCam * 0.08 - cx * 0.08), 172);
   if (!isPeakStage()) drawLm(level.def.lm, Math.round(200 + (level.idx === 4 ? 0.28 : 0.55) * maxCam * 0.08 - cx * 0.08));
-  if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + 0.2 * maxCam * 0.08 - cx * 0.08));
+  if (level.def.lm2) drawLm(level.def.lm2, Math.round(200 + (level.idx === 1 ? 0.65 : 0.2) * maxCam * 0.08 - cx * 0.08));
 }
 function drawLm(spec, ox){
   const [kind, v] = spec.split(':');
@@ -2620,6 +2621,33 @@ function drawLm(spec, ox){
       if (v !== 'wue') for (const x of [-52, 40]){ rc(x, -62, 12, 62, P[0]); tri(x - 1, -62, x + 13, -62, x + 6, -80, P[1]); win(x + 5, -48, 1, 0); }
       break; }
   }
+}
+// Tirol: verschneiter Berghang, Bergstation und rote Gondel nach Bildvorlage.
+function drawTyrolCableway(ox, base){
+  const left=Math.round(ox)-92, top=base-99;
+  if(left>VW+10||left+184<-10)return;
+  const r=(x,y,w,h,c)=>R(bc,c,left+x,top+y,w,h);
+  const shape=(pts,c)=>poly(pts,c,left,top,1);
+  const snow='#e1e9e5', ice='#b0c5cc', rock='#829aa6', steel='#657780';
+  // Der Bergfuß reicht durchgehend bis hinter das Gelände.
+  shape([[0,99],[6,92],[19,90],[29,84],[45,84],[58,76],[70,72],[84,60],[99,54],[114,40],[128,34],[140,19],[158,16],[171,34],[177,57],[184,90],[184,99]],snow);
+  shape([[6,99],[25,90],[39,91],[49,85],[61,86],[78,70],[89,71],[100,60],[111,61],[123,48],[134,47],[149,32],[160,31],[170,43],[158,38],[146,44],[136,59],[125,60],[112,74],[100,74],[88,86],[79,85],[67,99]],ice);
+  shape([[62,99],[82,86],[95,84],[105,72],[121,71],[132,59],[143,55],[151,44],[160,45],[166,52],[173,53],[178,70],[171,65],[164,64],[154,73],[146,80],[135,81],[121,93],[116,99]],rock);
+  shape([[117,99],[130,86],[140,86],[152,74],[164,72],[172,68],[180,80],[184,99]],ice);
+  r(0,99,184,Math.max(0,VH-base),ice);
+  // Station steht auf einem ebenen, schneebedeckten Gipfelplateau.
+  r(139,9,23,10,'#bac8ca');r(137,7,27,3,steel);r(140,18,23,2,steel);
+  for(const x of [142,148,154])r(x,11,4,5,'#87a7b6');
+  r(7,86,6,9,steel);r(5,94,12,3,steel);
+  // Pixelgenaues Tragseil zwischen Talstütze und Station.
+  for(let x=10;x<=139;x++)r(x,Math.round(87-(x-10)*72/129),2,1,steel);
+  const k=0.58+0.12*Math.sin(G.frame*0.006);
+  const gx=Math.round(10+129*k), gy=Math.round(87-72*k);
+  r(gx-4,gy,9,2,steel);r(gx,gy+2,2,6,steel);
+  r(gx-10,gy+8,22,12,'#9b403b');r(gx-9,gy+7,20,2,'#bf5a4a');
+  r(gx-9,gy+10,20,6,'#526e7c');
+  for(const x of [gx-8,gx-2,gx+5])r(x,gy+11,5,4,'#9eb8c2');
+  r(gx-10,gy+17,22,2,'#dcc4ac');r(gx-8,gy+20,18,2,'#8e4d44');
 }
 // Burgenländisches Schloss nach Vorlage, mit breitem Balkon und zwei Flachtürmen.
 function drawBurgenlandPalace(ox, base){
@@ -3046,6 +3074,10 @@ function drawHills(cx){
   for (const it of level.bg.items){
     if (!it.k) continue;
     const sx = Math.round(it.x - off); if (sx < -20 || sx > VW + 20) continue;
+    if (level.idx === 1){
+      const mountainX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
+      if (sx + 20 >= mountainX - 92 && sx - 20 <= mountainX + 92) continue;
+    }
     if (level.idx === 8){
       const palaceX = Math.round(200 + 0.16 * Math.max(1, LW * T - VW) * 0.08 - cx * 0.08);
       if (sx + 20 >= palaceX - 87 && sx - 20 <= palaceX + 87) continue;
