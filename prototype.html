@@ -136,7 +136,7 @@ canvas#game{display:block;width:100%;height:100%;touch-action:none;image-renderi
   padding:1.2cqh 2cqw;font:600 max(11px,3.2cqh)/1.2 var(--fd);z-index:30;pointer-events:none;text-align:center;max-width:80cqw}
 .toast[hidden]{display:none}
 .rot{position:fixed;left:0;right:0;bottom:calc(min(46vh,240px) + 10px);text-align:center;color:var(--mist);font:600 13px/1.3 var(--fb);display:none;z-index:15;padding:0 20px}
-.portrait.coarse .rot{display:block}
+.portrait.coarse .rot,.portrait .coarse .rot{display:block}
 .vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -3394,11 +3394,12 @@ function updatePlay(){
       P.sq = P.roll ? -0.15 : -0.3; P.idle = 0; SFX.jump();
       if (Math.abs(P.vx) > 2) dust(P.x + P.w / 2, P.y + P.h, 3, groundCol());
     } else if (jumpPressed && !P.onGround && P.coyote <= 0 && P.air < 1 && !P.roll){   // Salto: zweiter Sprung in der Luft
-      P.vy = -PH.saltoV; P.air = 1; P.salto = 1; P.rot = 0; P.jumpBuf = 0; P.mover = null; P.sq = 0.12; P.jumpHeld = true;
+      P.vy = Math.min(P.vy, -PH.saltoV); P.air = 1; P.salto = 1; P.rot = 0; P.jumpBuf = 0; P.mover = null; P.sq = 0.12; P.jumpHeld = true;
       SFX.salto(); sparkle(P.x + 6, P.y + P.h, 8, '#ffffff');
     }
     if (!jumpDown) P.jumpHeld = false;
-    const g = (P.jumpHeld && P.vy < 0) ? PH.gHold : (P.roll ? PH.rollAirG : PH.gFall);
+    if (P.vy >= 0 || P.onGround) P.springUp = false;
+    const g = ((P.jumpHeld || P.springUp) && P.vy < 0) ? PH.gHold : (P.roll ? PH.rollAirG : PH.gFall);
     if (!P.onGround) P.vy = Math.min(P.vy + g, PH.maxFall);
 
     P.prevBottom = P.y + P.h;
@@ -3408,7 +3409,7 @@ function updatePlay(){
     P.mover = null;
     if (P.onGround && !jumped) P.vy = Math.max(P.vy, 0);
     moveYP();
-    if (!P.onGround) landOnMovers();
+    if (!P.onGround || !P.mover) landOnMovers();   // auch ebenerdig einsteigen (Gondel an der Station)
     // Sicherheitsnetz: steckt die Körpermitte im Fels, nach oben herausschieben
     if (!P.mover && pSolidAt(Math.floor((P.x + P.w / 2) / T), Math.floor((P.y + P.h * 0.5) / T))){
       for (let k = 1; k <= 12; k++){ P.y -= 2; if (!pSolidAt(Math.floor((P.x + P.w / 2) / T), Math.floor((P.y + P.h * 0.5) / T))){ P.vy = Math.min(P.vy, 0); break; } }
@@ -3432,7 +3433,7 @@ function updatePlay(){
       const fy = Math.floor((P.y + P.h + 1) / T);
       touchCrumble();
       if (tileAt(Math.floor((P.x + P.w / 2) / T), fy) === 'Y' || tileAt(Math.floor(P.x / T), fy) === 'Y' || tileAt(Math.floor((P.x + P.w - 0.01) / T), fy) === 'Y'){
-        P.vy = -8.6; P.onGround = false; P.air = 0; P.sq = 0.3; SFX.spring(); sparkle(P.x + 6, P.y + P.h, 6, '#ffffff');
+        P.vy = -8.6; P.onGround = false; P.air = 0; P.sq = 0.3; P.springUp = true; SFX.spring(); sparkle(P.x + 6, P.y + P.h, 6, '#ffffff');
         level.springT = { c:Math.floor((P.x + P.w / 2) / T), ty:fy, t:10 };
       }
     }
@@ -3594,6 +3595,7 @@ function update(){
   G.frame++;
   pollPad();
   for (const k in input) input[k] = keyIn[k] || touchIn[k] || padIn[k];
+  if (G.jumpLatch && !G.paused){ input.jump = true; if (G.state === 'play') G.jumpLatch = false; }
   musicTick(); loopSounds();
   if (G.paused || !level) return;
   updateTrains();
@@ -3639,8 +3641,8 @@ function makeEnemy(type, tx, ty){
   const [w, h] = dims[type];
   const e = { type, x:tx * T + 1, y:(ty + 1) * T - h, w, h, vx:0, vy:0, dir:-1, onGround:false, active:false, dead:false, squish:false, gone:false, t:0, deadT:0, baseY:ty * T + 4, mode:'walk', mt:0 };
   if (type === 'chough' || type === 'eagle') e.y = e.baseY;
-  const x0 = e.x, y0 = e.y;
-  e.home = () => ({ x:x0, y:y0, vx:0, vy:0, dir:-1, mode:'walk', mt:0, active:false });
+  e.x0 = e.x; e.y0 = e.y;
+  e.home = () => ({ x:e.x0, y:e.y0, vx:0, vy:0, dir:-1, mode:'walk', mt:0, active:false });
   return e;
 }
 function placeMover(m, init){
@@ -3657,7 +3659,7 @@ function makeBuilder(L, W, Hh){
   const surf = y => L.snowAt(y) ? 'N' : L.theme.top;
   const sub = y => L.snowAt(y) ? 'R' : (L.theme.sub === 'R' ? 'R' : 'D');
   const b = {
-    x:0, top:12, W, Hh, put, get,
+    x:0, top:12, W, Hh, put, get, surf, sub,
     fill(x0, y0, x1, y1, c){ for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) put(x, y, c); },
     str(x, y, s){ for (let i = 0; i < s.length; i++) if (s[i] !== '.' && s[i] !== ' ') put(x + i, y, s[i]); },
     col(x, top, c){ put(x, top, c || surf(top)); for (let y = top + 1; y < Hh; y++) put(x, y, sub(y)); },
@@ -3678,6 +3680,28 @@ function makeBuilder(L, W, Hh){
     rock(x, y0, y1){ for (let y = y0; y <= y1; y++) put(x, y, 'O'); },
     stump(x, top, h){ const tp = top - h; put(x, tp, 'L'); put(x + 1, tp, 'M'); for (let y = tp + 1; y < top; y++){ put(x, y, 'l'); put(x + 1, y, 'm'); } },
     secret(x0, y0, x1, y1){ L.secrets.push({ id:L.idx + ':' + L.secrets.length, x0, y0, x1, y1, found:false, a:1 }); },
+    // n leere Spalten ab Spalte at einfügen: alles rechts davon (Kacheln, Objekte) rückt nach rechts
+    insert(at, n){
+      for (let y = 0; y < Hh; y++){ const row = t[y]; const keep = row.slice(at, W - n); for (let i = 0; i < keep.length; i++) row[at + n + i] = keep[i]; for (let x = at; x < at + n; x++) row[x] = '.'; }
+      const nb = new Uint8Array(W * Hh);
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++){ const v = L.bw[y * W + x]; if (!v) continue; const nx = x >= at ? x + n : x; if (nx < W) nb[y * W + nx] = 1; }
+      L.bw.set(nb);
+      const A = at * T, D = n * T, sh = v => v >= A ? v + D : v, sht = v => v >= at ? v + n : v;
+      for (const e of L.enemies){ e.x = sh(e.x); e.x0 = sh(e.x0); }
+      for (const m of L.movers){ if (Math.min(m.ax, m.bx) >= A){ m.ax += D; m.bx += D; m.x += D; } }
+      for (const s2 of L.scen) s2.tx = sht(s2.tx);
+      for (const s2 of L.signs) s2.x = sh(s2.x);
+      for (const h of L.hints) if (!h.vy) h.x = sh(h.x);
+      for (const w of L.waters){ if (w[0] >= at){ w[0] += n; w[1] += n; } }
+      for (const z of L.haz){ if (z.x0 !== undefined && z.x0 >= A){ z.x0 += D; z.x1 += D; } if (z.x !== undefined) z.x = sh(z.x); }
+      for (const s2 of L.secrets){ if (s2.x0 >= at){ s2.x0 += n; s2.x1 += n; } }
+      for (const c of L.cpReq) c.tx = sht(c.tx);
+      if (L.startReq) L.startReq.tx = sht(L.startReq.tx);
+      if (L.goalReq) L.goalReq.tx = sht(L.goalReq.tx);
+      if (L.avalSpec){ L.avalSpec.trigX = sh(L.avalSpec.trigX); L.avalSpec.safeX = sh(L.avalSpec.safeX); }
+      if (L.galleryRect){ L.galleryRect.x0 = sh(L.galleryRect.x0); L.galleryRect.x1 = sh(L.galleryRect.x1); }
+      return b;
+    },
     // Objekte
     en(type, x, ty){ L.enemies.push(makeEnemy(type, x, ty - 1)); },
     fly(type, x, ty){ L.enemies.push(makeEnemy(type, x, ty)); },
@@ -3764,10 +3788,128 @@ function makeBG(L){
   return bg;
 }
 
+/* ===================== Wiederverwendbare Abschnitte =====================
+   Jeder Baustein startet an der Läufer-Position (b.x, b.top) und endet auf derselben Höhe.
+   Regeln: Sprünge höchstens 3 Reihen hoch und 4 Spalten weit, keine Blindsprünge (Ziel immer im Bild),
+   Abgründe nur dort, wo die Landung sichtbar ist; Rollpassagen haben einen sicheren Boden oder Feder. */
+const SEC = {
+  // Felssäulen über einem Abgrund: Rhythmus-Springen; hs = Höhen relativ zum Boden (positiv = höher)
+  pillars(b, hs, opt){
+    opt = opt || {}; const g0 = b.top, gapW = opt.gap || 2;
+    b.flat(2);
+    for (const h of hs){
+      b.x += gapW;
+      const tp = g0 - h;
+      for (let i = 0; i < 2; i++) b.col(b.x + i, tp);
+      if (opt.coins !== false) b.coins(b.x - gapW, tp - 2, gapW);
+      b.x += 2;
+    }
+    b.x += gapW; b.to(g0); b.flat(3);
+    return b;
+  },
+  // morsche Bretter über Wasser (oder Abgrund), Münzbogen darüber
+  crumble(b, n, opt){
+    opt = opt || {}; const g0 = b.top, x0 = b.x;
+    for (let i = 0; i < n; i++) b.put(x0 + i, g0, 'X');
+    if (opt.water !== false) b.water(x0, x0 + n - 1, g0 + 2);
+    b.arc(x0, n, g0 - 3, 2);
+    b.x = x0 + n; b.flat(2);
+    return b;
+  },
+  // Hügel mit Murmeltiergang (nur eingerollt); optional Geheimkammer über dem Gang mit Schatz
+  tunnelHill(b, len, opt){
+    opt = opt || {}; const g0 = b.top, x0 = b.x + 1, x1 = x0 + len - 1, hTop = g0 - 8;
+    b.flat(1);
+    for (let x = x0; x <= x1; x++){ b.put(x, hTop, b.surf(hTop)); for (let y = hTop + 1; y <= g0 - 2; y++) b.put(x, y, b.sub(y)); }
+    b.put(x0 - 1, g0 - 2, '/'); b.put(x1 + 1, g0 - 2, '\\');
+    b.tunnel(x0, x1, g0 - 1);
+    b.coins(x0 + 1, g0 - 1, Math.min(4, len - 2));
+    if (opt.secret){
+      const cx = x0 + (len >> 1);
+      b.put(cx, g0 - 1, '.'); b.back(cx, g0 - 1, cx, g0 - 1);
+      b.carve(cx, g0 - 4, cx, g0 - 2); b.carve(cx - 2, g0 - 6, cx + 2, g0 - 4);
+      b.put(cx + 2, g0 - 4, opt.tre === false ? 'C' : 'T'); b.coins(cx - 2, g0 - 4, 2);
+      b.secret(cx - 2, g0 - 6, cx + 2, g0 - 2);
+    }
+    b.flat(len); b.flat(1);
+    return b;
+  },
+  // Rollsprung: Hang hinunter, Schanze, Senke mit Feder (Fehlversuch kostet nur Zeit)
+  rollJump(b, gapW, opt){
+    opt = opt || {}; const g0 = b.top;
+    b.flat(2); b.gdown(1); b.down(2); b.flat(1); b.kicker();
+    const xs = b.x, floor = b.top + 3;
+    b.gap(gapW, floor);
+    b.put(xs + (gapW >> 1), floor - 1, 'Y');
+    b.arc(xs, gapW, b.top - 4, 3);
+    if (opt.high){ b.fill(xs + gapW - 1, b.top - 5, xs + gapW + 2, b.top - 5, '='); b.put(xs + gapW + 1, b.top - 6, opt.high === 'T' ? 'T' : 'C'); }
+    b.flat(2); b.up(2); b.gup(1); b.flat(2);
+    return b;
+  },
+  // Bruchfels-Tor: Gefälle für Schwung, dann eine Felsnadel aus Bruchfels
+  breakGate(b, opt){
+    opt = opt || {}; const g0 = b.top;
+    b.flat(1); b.down(2); b.flat(2);
+    b.rock(b.x, b.top - 6, b.top - 1);
+    b.flat(4); b.str(b.x - 3, b.top - 2, 'CC');
+    b.gup(1); b.up(1); b.to(g0); b.flat(1);
+    return b;
+  },
+  // Wellen zum Schwungholen beim Rollen
+  waves(b, k){ for (let i = 0; i < k; i++){ b.down(2); b.flat(1); b.arc(b.x - 3, 5, b.top - 4, 2); b.up(2); b.flat(1); } b.flat(1); return b; },
+  // schwebendes Brett / Scholle über einem Abgrund
+  ferry(b, w, kind, opt){
+    opt = opt || {}; const g0 = b.top, x0 = b.x + 3;
+    b.flat(4);
+    b.mover(x0 + 1, g0, x0 + w - 2, opt.dy ? g0 - opt.dy : g0, opt.period || 280, 0, 48, kind || 'plank');
+    b.x = x0 + 1 + w; b.arc(x0 + 1, w, g0 - 3, 2);
+    if (opt.water) b.water(x0 + 1, x0 + w, g0 + 2);
+    if (opt.fly) b.fly(opt.fly, x0 + (w >> 1), g0 - 5);
+    b.flat(2);
+    return b;
+  },
+  // Verzweigung: oben ein Felsband über Treppenstufen (Schatz), unten ein Weg mit Gegnern
+  branch(b, len, opt){
+    opt = opt || {}; const g0 = b.top, x0 = b.x;
+    b.flat(len);
+    const r1 = g0 - 3, r2 = g0 - 6;
+    b.fill(x0 + 2, r1, x0 + 5, r1, '=');
+    b.fill(x0 + 8, r2, x0 + len - 4, r2, '=');
+    b.coins(x0 + 9, r2 - 1, Math.max(2, len - 14));
+    b.put(x0 + len - 5, r2 - 1, opt.tre ? 'T' : 'C');
+    if (opt.enemy) b.en(opt.enemy, x0 + (len >> 1), g0);
+    if (opt.enemy2) b.en(opt.enemy2, x0 + len - 3, g0);
+    b.coins(x0 + 10, g0 - 1, 3);
+    return b;
+  },
+  // Treppe mit Feder auf einen hohen Aussichtsfelsen und wieder hinunter
+  springRock(b, opt){
+    opt = opt || {}; const g0 = b.top, x0 = b.x;
+    b.flat(3); b.put(x0 + 1, g0, 'Y'); b.put(x0 + 2, g0, 'Y');
+    const tp = g0 - 6;
+    for (let x = x0 + 3; x <= x0 + 7; x++) b.col(x, tp);
+    b.x = x0 + 8; b.str(x0 + 4, tp - 1, opt.tre ? 'CTC' : 'CCC');
+    b.to(tp); b.down(3); b.gdown(1); b.down(2); b.flat(2);
+    return b;
+  }
+};
+// Breite einer Abschnittsfolge vorab messen (auf einer Wegwerf-Karte), damit Platz eingefügt werden kann
+function secWidth(L, top, seq){
+  const W = L.w, Hh = L.h;
+  const D = Object.assign({}, L, { t:Array.from({ length:Hh }, () => Array(W).fill('.')), bw:new Uint8Array(W * Hh), enemies:[], movers:[], scen:[], signs:[], hints:[], waters:[], haz:[], secrets:[], cpReq:[] });
+  const d = makeBuilder(D, W, Hh); d.x = 0; d.top = top; seq(d); return d.x;
+}
+function insertSections(b, L, at, top, seq){
+  const n = secWidth(L, top, seq);
+  b.insert(at, n); b.x = at; b.top = top; seq(b);
+  if (b.x !== at + n || b.top !== top) throw new Error('Abschnitt passt nicht: ' + b.x + '/' + (at + n) + ' top ' + b.top);
+  L.inserted = (L.inserted || 0) + n;
+}
+
 /* ===================== ETAPPE 1: VORARLBERG =====================
    Bodensee-Ufer bei Bregenz → Pfänderhänge. Lernt: laufen, springen, rollen,
    Rampe, Murmeltiergang, Bruchfels, Boote. 2 Geheimgänge, 3 Schätze. */
-function buildVorarlberg(b){
+function buildVorarlberg(b, L){
   const G0 = 15;
   b.to(G0);
   // A · Hafen: laufen & springen
@@ -3819,10 +3961,9 @@ function buildVorarlberg(b){
   b.cp(104, G0); b.str(103, 11, 'BQB');
   // schwebendes Brett über die Schlucht
   b.gap(10);                                   // 107..116
-  b.mover(107, G0, 114, G0, 300, 0, 32, 'plank');
+  b.mover(107, G0, 114, G0, 300, 0, 48, 'plank');
   b.arc(107, 10, 12, 2);
   b.flat(4);                                   // 117..120
-  b.fly('chough', 124, 11);
   // E · Bodensee: Steg, Boote, Trittsteine
   b.col(121, G0); b.put(122, G0, 'W'); b.put(123, G0, 'W'); b.x = 124;   // Steg
   b.hint(119, 'boat');
@@ -3869,6 +4010,33 @@ function buildVorarlberg(b){
   b.goal('sign', 266, 15);
   b.scen('flag', 273, 15, { big:true });
   b.coins(259, 13, 4);
+  // G · Bregenzerwald: Abschnitte aus dem Baukasten, zwischen Seeufer und Ziel eingefügt
+  insertSections(b, L, 258, G0, s => {
+    s.flat(4); s.cp(s.x - 2, G0, 'Bregenzerwald');
+    SEC.branch(s, 22, { enemy:'beetle' });
+    SEC.pillars(s, [1, 2, 1, 3, 2]);
+    SEC.crumble(s, 9);
+    s.flat(3); s.cp(s.x - 2, G0, 'Schwarzenberg');
+    SEC.waves(s, 2);
+    SEC.breakGate(s);
+    SEC.tunnelHill(s, 12, { secret:true });
+    SEC.ferry(s, 10, 'plank');
+    s.flat(3); s.cp(s.x - 2, G0, 'Bezau');
+    SEC.springRock(s, { tre:true });
+    SEC.rollJump(s, 7, { high:'C' });
+    SEC.branch(s, 24, { enemy:'beetle', enemy2:'beetle' });
+    SEC.pillars(s, [1, 3, 2]);
+    s.flat(3); s.cp(s.x - 2, G0, 'Rappenlochschlucht');
+    SEC.crumble(s, 6);
+    SEC.waves(s, 1);
+    SEC.breakGate(s);
+    SEC.ferry(s, 12, 'plank', { period:320, water:true });
+    SEC.tunnelHill(s, 9, {});
+    SEC.branch(s, 20, { enemy:'beetle' });
+    SEC.rollJump(s, 8, {});
+    SEC.pillars(s, [1, 2, 3, 2, 1]);
+    s.flat(3);
+  });
 }
 
 /* ===================== ETAPPE 2: TIROL =====================
@@ -3945,7 +4113,7 @@ function buildTirol(b, L){
   b.en('ibex', 134, 13);
   b.to(16); b.flat(3);                         // 137..139
   b.gap(8);                                    // 140..147
-  b.mover(140, 16, 145, 16, 280, 0, 32, 'plank');
+  b.mover(140, 16, 145, 16, 280, 0, 48, 'plank');
   b.fly('chough', 150, 12);
   b.flat(4);                                   // 148..151
   b.gup(1); b.up(2);                           // 152..155 → 13
@@ -3996,6 +4164,29 @@ function buildTirol(b, L){
   b.coins(264, 33, 10);
   L.avalSpec = { trigX:trig * T, safeX:266 * T };
   L.galleryRect = { x0:262 * T, x1:277 * T, y0:32 * T, y1:35 * T };
+  // Nordketten-Grat: Abschnitte aus dem Baukasten (zwischen Seegrube-Brett und Hafelekar eingefügt)
+  insertSections(b, L, 152, 16, s => {
+    s.flat(2);
+    SEC.pillars(s, [1, 3, 2, 1]);
+    SEC.crumble(s, 7, { water:false });
+    s.flat(2); s.cp(s.x - 1, 16, 'Frau-Hitt-Sattel');
+    SEC.breakGate(s);
+    SEC.tunnelHill(s, 10, { secret:true });
+    SEC.ferry(s, 9, 'plank');
+    SEC.branch(s, 22, { enemy:'snowball', tre:true });
+    s.flat(2); s.cp(s.x - 1, 16, 'Gleirschjöchl');
+    SEC.rollJump(s, 7, { high:'C' });
+    SEC.springRock(s, {});
+    SEC.waves(s, 2);
+    s.en('ibex', s.x + 1, 16); s.flat(3); s.cp(s.x - 1, 16, 'Mannlscharte');
+    SEC.crumble(s, 8, { water:false });
+    SEC.pillars(s, [1, 2, 3, 1], { gap:3 });
+    SEC.tunnelHill(s, 8, {});
+    SEC.ferry(s, 11, 'plank', { period:300 });
+    SEC.breakGate(s);
+    SEC.branch(s, 20, { enemy:'snowball', enemy2:'ibex' });
+    s.flat(3);
+  });
 }
 
 /* ===================== ETAPPE 3: ZERMATT =====================
@@ -4022,7 +4213,7 @@ function buildZermatt(b, L){
   led(2, 6, S); shelf(7, 23, S);
   b.cp(12, S, 'Schwarzsee · 2.583 m', 'hut');
   // B · Hörnli: Seil mit Steinschlag, Rollnische mit Bruchfels und Schatz
-  rope(22, S - 9, S - 1);
+  rope(22, S - 10, S - 1);
   b.haz({ k:'rock', x0:20 * T, x1:24 * T, y0:(S - 16) * T, y1:S * T, period:170, ph:60 });
   b.hintY(S, 'rope');
   shelf(13, 21, S - 10);
@@ -4057,7 +4248,7 @@ function buildZermatt(b, L){
   b.arc(18, 5, H3 - 9, 2);
   shelf(23, 27, H3 - 6);
   led(19, 24, H3 + 1);
-  rope(26, H3 - 16, H3 - 7);
+  rope(26, H3 - 17, H3 - 7);
   b.fly('eagle', 14, H3 - 13);
   const H4 = H3 - 17;
   shelf(17, 25, H4); b.cp(19, H4, 'Schulter · 4.300 m', 'hut');
@@ -4068,7 +4259,7 @@ function buildZermatt(b, L){
   led(10, 14, H4 - 9); b.haz({ k:'icicle', x:12 * T + 4, y:(H4 - 16) * T });
   led(17, 21, H4 - 12); b.coins(18, H4 - 14, 3);
   led(23, 27, H4 - 15, '~');
-  rope(25, H4 - 24, H4 - 16);
+  rope(25, H4 - 25, H4 - 16);
   const top = H4 - 25;
   shelf(8, 24, top);
   b.goal('cross', 15, top);
@@ -4078,8 +4269,8 @@ function buildZermatt(b, L){
 }
 
 const LEVEL_SPEC = {
-  0:{ w:277, h:24, build:buildVorarlberg, cfg:{ crumble:40, espd:0.75 }, dustCol:'#e8dcc0', rockCol:'#a89880' },
-  1:{ w:286, h:40, build:buildTirol, cfg:{ crumble:24, espd:1.0 }, snowRow:27, dustCol:'#e8dcc0', rockCol:'#9aa3ae' },
+  0:{ w:620, h:24, build:buildVorarlberg, cfg:{ crumble:40, espd:0.75 }, dustCol:'#e8dcc0', rockCol:'#a89880' },
+  1:{ w:543, h:40, build:buildTirol, cfg:{ crumble:24, espd:1.0 }, snowRow:27, dustCol:'#e8dcc0', rockCol:'#9aa3ae' },
   27:{ w:30, h:131, vert:true, build:buildZermatt, cfg:{ crumble:22, espd:1.15 }, snowRow:999, dustCol:'#ffffff', rockCol:'#bcd6ea' }
 };
 
@@ -4946,6 +5137,7 @@ window.addEventListener('keydown', e => {
   const inGame = G.state === 'play' || G.state === 'dying';
   if (a && (inGame || MOVES.has(a))) e.preventDefault();
   if (inGame && !G.paused && MOVES.has(a)) keyIn[a] = true;
+  if (inGame && !G.paused && a === 'jump') G.jumpLatch = true;   // kurzes Antippen zwischen zwei Frames nicht verlieren
   if (e.repeat) return;
   if (a) audioOn();
   if (a === 'pause'){ if (inGame) togglePause(); else if (G.ui !== 'menu' && G.state === 'title'){ closeSub(); } else if (G.state === 'title' && G.ui === 'set') closeSub(); }
